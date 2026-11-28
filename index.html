@@ -139,13 +139,13 @@ async function signup(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!/^\w+
 if(p.length<6)return alert('Password must be at least 6 characters');if(!FB)return noFB();const sk=document.querySelector('[name=sk]:checked').value;let data;
 if(sk=='up'){const f=$('#lf').files[0];if(!f)return alert('Choose a PNG skin');data=await rd(f)}else data=defSkin(sk=='girl');
 try{await FB.createUserWithEmailAndPassword(FB.auth,em(u),p)}catch(e){return alert(e.code=='auth/email-already-in-use'?'That username is taken':e.code=='auth/network-request-failed'?'No connection':'Sign up failed: '+e.message)}
-await sync();const d=L();d.u[u]={coins:100,skin:data,os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};
+await sync();const d=L();d.u[u]={coins:0,skin:data,os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};
 if(sk=='up')d.u[u].os.push({id:id(),name:'Uploaded',data});S(d);await flush();enter(u)}
 const OFF=()=>me=='__local';
 function skip(){me='__local';localStorage.blocky_me=me;const d=L();if(!d.u[me]){d.u[me]={pw:'',coins:0,skin:defSkin(0),os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};S(d)}go('main')}
 const logout=async()=>{if(me!='__local'&&FB){await flush();stopSync();FB.signOut(FB.auth)}me='';delete localStorage.blocky_me;go('login')};
 SC.main=()=>`${OFF()?'':`<button class="b s top" onclick="go('fr')">👥 Friends</button>`}<div class=wrap><h1 class=logo>BLOCKY</h1><div class=avatar><canvas class=pv data-me></canvas></div><br><span class=pill>${OFF()?'Offline mode':'👤 '+esc(me)}</span>
-<button class=b onclick="go('play')">▶ Play</button>${OFF()?'':`<button class="b g" onclick="T.m='s';go('mk')">🛒 Marketplace</button>`}<button class="b g" onclick="T.k='s';go('sk')">👕 Skins</button><button class="b g" onclick="go('set')">⚙ Settings</button>
+<button class=b onclick="go('play')">▶ Play</button>${OFF()?'':`<button class="b g" onclick="T.m='s';go('mk')">🛒 Marketplace</button>`}<button class="b g" onclick="T.k='s';go('sk')">👕 Skins</button>${(i=>`<button class="b g" onclick="claimDaily()">🎁 Daily Reward ${i.ready?'(+'+i.amt+' 🪙 ready!)':'(claimed)'}</button>`)(dailyInfo(U()))}<button class="b g" onclick="go('ach')">🏆 Achievements</button><button class="b g" onclick="go('set')">⚙ Settings</button>
 <button class="b s r" onclick="logout()">${OFF()?'Exit offline mode':'Log out'}</button><p class=hint>Your worlds are saved on this device.</p></div>`;
 SC.set=()=>{const s=cfgS(),r=(l,k,mn,mx,v,u='')=>`<div class=set><label>${l}</label><input type=range min=${mn} max=${mx} value=${v} oninput="sv('${k}',this.value);this.nextElementSibling.textContent=this.value+'${u}'"><b>${v}${u}</b></div>`;
 return X()+`<div class=wrap>${hd('Settings')}<div class=panel>`+r('Mouse sensitivity','s',1,10,s.s)+r('Field of view','f',50,100,s.f,'°')+r('Render distance','rd',2,10,s.rd,' chunks')+`<p class=hint>Render distance is how many chunks load around you. Lower it if the game stutters.</p></div></div>`};
@@ -258,6 +258,55 @@ if((G.uf=(G.uf||0)+1)%30==0)for(const[k,c]of CK)if((c.cx-pcx)**2+(c.cz-pcz)**2>(
 let SVT=0;
 function svw(now){if(!G)return;const w=G.w;w.lp=Date.now();const put=()=>WP(w).catch(()=>toast('Could not save world (storage full?)'));if(now){clearTimeout(SVT);SVT=0;return put()}if(!SVT)SVT=setTimeout(()=>{SVT=0;put()},2000)}
 function setB(x,y,z,t){if(y<0||y>=H)return;const cx=x>>4,cz=z>>4,c=CK.get(ck(cx,cz));if(!c)return;c.b[CI(x&15,y,z&15)]=t;if(t&&y>=c.top)c.top=y+1;const e=G.w.ed[cx+','+cz]||(G.w.ed[cx+','+cz]={});e[kk(x,y,z)]=t;rb(x,z);svw()}
+const AC=[
+{id:'steps',n:'First Steps',d:'Walk 20 blocks',r:5},
+{id:'break',n:'Breaking Ground',d:'Break your first block',r:5},
+{id:'wood',n:'Getting Wood',d:'Collect a log',r:5},
+{id:'table',n:'Crafting Time',d:'Get a Crafting Table',r:10},
+{id:'pick1',n:'First Pickaxe',d:'Get a Wooden Pickaxe',r:15},
+{id:'torch',n:'Let There Be Light',d:'Get a Torch',r:10},
+{id:'pick2',n:'Stone Age',d:'Get a Stone Pickaxe',r:20},
+{id:'furn',n:'Hot Stuff',d:'Get a Furnace',r:15},
+{id:'build',n:'Builder',d:'Place 25 blocks',r:10},
+{id:'bed',n:'Sweet Dreams',d:'Set your spawn with a Bed',r:10},
+{id:'miner',n:'Miner',d:'Break 50 blocks',r:20},
+{id:'iron',n:'Acquire Hardware',d:'Get an Iron Ingot',r:25},
+{id:'dia',n:'Diamonds!',d:'Collect a Diamond',r:50},
+{id:'pick5',n:'Diamond Pickaxe',d:'Get a Diamond Pickaxe',r:75},
+{id:'planks',n:'Plank Planner',d:'Get some Planks',r:5},
+{id:'stick',n:'Sticking Around',d:'Get a Stick',r:5},
+{id:'cobble',n:'Rock Solid',d:'Get Cobblestone',r:5},
+{id:'sand',n:'Beach Day',d:'Get some Sand',r:5},
+{id:'coal',n:'Black Gold',d:'Get Coal',r:10},
+{id:'door',n:'Knock Knock',d:'Get a Door',r:10},
+{id:'chest',n:'Storage Space',d:'Get a Chest',r:10},
+{id:'high',n:'Sky High',d:'Climb to a height of 40',r:15},
+{id:'deep',n:'Deep Diver',d:'Dig down near the bedrock',r:15},
+{id:'walk2',n:'Explorer',d:'Walk 200 blocks',r:15},
+{id:'build2',n:'Architect',d:'Place 100 blocks',r:25},
+{id:'gold',n:'Golden Touch',d:'Get a Gold Ingot',r:30},
+{id:'pick3',n:'All That Glitters',d:'Get a Gold Pickaxe',r:35},
+{id:'miner2',n:'Master Miner',d:'Break 200 blocks',r:40},
+{id:'walk3',n:'Marathon',d:'Walk 1000 blocks',r:40},
+{id:'pick4',n:'Iron Age',d:'Get an Iron Pickaxe',r:40},
+{id:'build3',n:'Master Builder',d:'Place 300 blocks',r:60},
+{id:'miner3',n:'Quarry King',d:'Break 500 blocks',r:75}],
+AI={6:'planks',100:'stick',8:'cobble',7:'sand',101:'coal',15:'door',17:'chest',104:'gold',113:'pick3',112:'pick4',4:'wood',19:'table',110:'pick1',14:'torch',111:'pick2',18:'furn',103:'iron',102:'dia',114:'pick5'};
+function award(id){const a=AC.find(x=>x.id==id);if(!a)return;const d=L(),u=d.u[me];if(!u)return;u.ach=ob(u.ach);if(u.ach[id])return;
+u.ach[id]=1;u.coins=(+u.coins||0)+a.r;S(d);if(G&&G.ac)G.ac[id]=1;toast('🏆 '+a.n+'  +'+a.r+' 🪙')}
+const today=()=>new Date().toLocaleDateString('en-CA'),dailyInfo=u=>{const r=ob(u.dr),t=today(),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA'),st=r.d==t?r.s:r.d==y?r.s+1:1;return{ready:r.d!=t,streak:st,amt:5*Math.min(st,7)}};
+function claimDaily(){const d=L(),u=d.u[me];if(!u)return;const i=dailyInfo(u);if(!i.ready){toast('Already claimed today - come back tomorrow');return}
+u.dr={d:today(),s:i.streak};u.coins=(+u.coins||0)+i.amt;S(d);toast('🎁 Daily reward +'+i.amt+' 🪙 (day '+i.streak+' streak)');go('main')}
+function playPay(){const d=L(),u=d.u[me];if(!u)return;let p=ob(u.pd);if(p.d!=today())p={d:today(),c:0};if(p.c>=20)return;const n=Math.min(2,20-p.c);p.c+=n;u.pd=p;u.coins=(+u.coins||0)+n;S(d);toast('⏱ Playtime bonus +'+n+' 🪙')}
+function achTick(dt){if(!G||G.w.gm=='c')return;if(!G.ac){const u=U();if(!u)return;G.ac={...ob(u.ach)}}
+if(!G.pause&&!G.ui)G.ws=(G.ws||0)+Math.hypot(G.vx,G.vz)*dt;
+if(!G.pause&&!G.ui&&(Math.hypot(G.vx,G.vz)>0||G.mining)){G.pt=(G.pt||0)+dt;if(G.pt>=300){G.pt=0;playPay()}}
+G.at=(G.at||0)+dt;if(G.at<.5)return;G.at=0;const c=G.ac,t=[];
+if(G.ws>=20)t.push('steps');if(G.nm>=1)t.push('break');if(G.nm>=50)t.push('miner');if(G.np>=25)t.push('build');if(G.np>=100)t.push('build2');if(G.np>=300)t.push('build3');if(G.nm>=200)t.push('miner2');if(G.nm>=500)t.push('miner3');if(G.ws>=200)t.push('walk2');if(G.ws>=1000)t.push('walk3');if(G.y>=40)t.push('high');if(G.y<=4)t.push('deep');
+for(const x of[...G.inv,G.cur]){if(x&&AI[x.i])t.push(AI[x.i])}
+for(const id of t)if(!c[id])award(id)}
+SC.ach=()=>{const u=U(),a=ob(u.ach),n=AC.filter(x=>a[x.id]).length;return X()+`<div class="pill top">🪙 ${u.coins} BlockCoins</div><div class=wrap>${hd('Achievements')}<p class=hint>${n} / ${AC.length} earned</p><div class=panel>`+
+AC.map(x=>`<div class=set style="opacity:${a[x.id]?1:.55}"><label style="flex:1">${a[x.id]?'🏆':'🔒'} <b>${x.n}</b><br><small>${x.d}</small></label><b style="flex:0 0 70px">${a[x.id]?'✔ Done':'+'+x.r+' 🪙'}</b></div>`).join('')+`</div><p class=hint>Earn achievements in Survival worlds to get BlockCoins. You also get a daily reward from the main menu, plus 2 🪙 for every 5 minutes of active play in Survival (up to 20 per day).</p></div>`};
 const toast=m=>{const e=$('#tt');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
 /* ===== PLAYER MODEL (third person) + FIRST-PERSON HAND ===== */
 const PS=1.8/32,PMAT=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.5}),HMAT=new THREE.MeshBasicMaterial({map:TXT,vertexColors:true,transparent:true,alphaTest:.1}),SMAT=new THREE.MeshBasicMaterial({map:TXT,transparent:true,alphaTest:.1,side:THREE.DoubleSide}),
@@ -312,18 +361,18 @@ if(f.bt<=0&&can&&fu&&FU[fu.i]){f.bt=f.mb=FU[fu.i];if(--fu.c<=0)f.s[1]=null}
 if(f.bt>0){f.bt-=dt;if(can){f.ct+=dt;if(f.ct>=10){f.ct=0;if(--a.c<=0)f.s[0]=null;f.s[2]=o?(o.c++,o):{i:r,c:1}}}else f.ct=0}else f.ct=0}
 const HD={1:.5,2:.4,3:1.5,4:1.2,5:.15,6:1.2,7:.4,8:2,9:3,10:3,12:3,13:3,14:.05,15:1,16:.4,17:1.5,18:3.5,19:1.5},PK=new Set([3,8,9,10,12,13,18]),RQ={3:1,8:1,9:1,10:2,12:3,13:3,18:1},TL={110:1,111:2,112:3,113:1,114:4},SP={110:2,111:3.5,112:5.5,113:10,114:8};
 const bt=b=>{if(b==11)return Infinity;if(G.w.gm=='c')return 0;const s=G.inv[G.sel],tier=s&&TL[s.i]||0,sp=s&&SP[s.i]||1;return HD[b]/(PK.has(b)&&tier?sp:1)};
-function mine(x,y,z){const b=gb(x,y,z),k=kk(x,y,z),cr=G.w.gm=='c',s=G.inv[G.sel],tier=s&&TL[s.i]||0;
+function mine(x,y,z){G.nm=(G.nm||0)+1;const b=gb(x,y,z),k=kk(x,y,z),cr=G.w.gm=='c',s=G.inv[G.sel],tier=s&&TL[s.i]||0;
 if(!cr){let d=null;if(!(PK.has(b)&&tier<RQ[b]))d=b==1?[2,1]:b==3?[8,1]:b==5?(Math.random()<.2?[100,1]:null):b==9?[101,1]:b==12?[102,1]:[b,1];if(d)give(d[0],d[1]);
 const c=G.w.ch[k];if(c)c.forEach(t=>t&&give(t.i,t.c));const f=G.w.fu[k];if(f)f.s.forEach(t=>t&&give(t.i,t.c))}
 delete G.w.ch[k];delete G.w.fu[k];if(b==15){const o=gb(x,y+1,z)==15?y+1:y-1;delete G.w.mt[kk(x,o,z)];setB(x,o,z,0)}delete G.w.mt[k];setB(x,y,z,0);hud()}
 function place(r){const s=G.inv[G.sel];if(!s||s.i>=100||!r.p)return;const[x,y,z]=r.p,b=s.i;if(gb(x,y,z))return;
 if(b==15){if(y+1>=H||gb(x,y+1,z))return;G.w.mt[kk(x,y,z)]=G.w.mt[kk(x,y+1,z)]=Math.abs(Math.sin(G.yaw))>Math.abs(Math.cos(G.yaw))?2:0;setB(x,y,z,15);setB(x,y+1,z,15);if(hit()){setB(x,y,z,0);setB(x,y+1,z,0);return}}
 else{setB(x,y,z,b);if(hit()){setB(x,y,z,0);return}}
-if(G.w.gm!='c'&&!--s.c)G.inv[G.sel]=null;hud()}
+if(G.w.gm!='c'&&!--s.c)G.inv[G.sel]=null;G.np=(G.np||0)+1;hud()}
 function use(r){const b=gb(r.x,r.y,r.z),k=kk(r.x,r.y,r.z);
 if(b==17||b==18||b==19){openUI(b==17?'chest':b==18?'furnace':'table',k);return 1}
 if(b==15){const m=(G.w.mt[k]||0)^1,o=gb(r.x,r.y+1,r.z)==15?r.y+1:r.y-1;G.w.mt[k]=m;G.w.mt[kk(r.x,o,r.z)]=m;rb(r.x,r.z);svw();return 1}
-if(b==16){if(G.w.tm=='c')G.t=Math.ceil(G.t);G.sp=G.w.sp=[r.x+.5,r.y+1,r.z+.5];toast('Spawn point set'+(G.w.tm=='c'?' - morning':''));svw();return 1}}
+if(b==16){if(G.w.gm!='c')award('bed');if(G.w.tm=='c')G.t=Math.ceil(G.t);G.sp=G.w.sp=[r.x+.5,r.y+1,r.z+.5];toast('Spawn point set'+(G.w.tm=='c'?' - morning':''));svw();return 1}}
 function act(btn){if(btn!=2)return;if(G.sa<0)G.sa=0;const r=ray();if(!r)return;if(use(r))return;place(r)}
 /* inventory screen */
 const slot=(g,i,s)=>`<div class=sl data-g="${g}" data-i="${i}" title="${s?IN[s.i]:''}">${s?`<img src="${IC[s.i]}">${s.c>1?`<b>${s.c}</b>`:''}`:''}</div>`;
@@ -360,7 +409,7 @@ addEventListener('pagehide',()=>{if(G)svw(1)});document.addEventListener('visibi
 function hud(){$('#hud').innerHTML=G.inv.slice(0,9).map((s,i)=>`<div class="hs ${i==G.sel?'a':''}" onclick="G.sel=${i};hud()" title="${s?IN[s.i]:''}" style="${s?`background:url(${IC[s.i]}) center/cover`:''}">${s&&s.c>1&&G.w.gm!='c'?s.c:''}<br>${i+1}</div>`).join('');$('#bd').style.display=G.w.gm=='c'?'flex':'none'}
 const hit=()=>{for(let x=Math.floor(G.x-.3);x<=Math.floor(G.x+.3);x++)for(let y=Math.floor(G.y);y<=Math.floor(G.y+1.79);y++)for(let z=Math.floor(G.z-.3);z<=Math.floor(G.z+.3);z++)if(solid(x,y,z))return 1};
 function ray(){const dx=-Math.sin(G.yaw)*Math.cos(G.pitch),dy=Math.sin(G.pitch),dz=-Math.cos(G.yaw)*Math.cos(G.pitch),ey=G.y+1.62;let p;for(let t=0;t<6;t+=.04){const x=Math.floor(G.x+dx*t),y=Math.floor(ey+dy*t),z=Math.floor(G.z+dz*t);if(gb(x,y,z))return{x,y,z,p};p=[x,y,z]}}
-function loop(now){if(!G)return;requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;const w=G.w,k=G.keys;for(const f in w.fu)tickF(w.fu[f],dt);chunkTick();stepAnim(dt);
+function loop(now){if(!G)return;requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;const w=G.w,k=G.keys;for(const f in w.fu)tickF(w.fu[f],dt);chunkTick();stepAnim(dt);achTick(dt);
 if(!G.pause&&!G.ui){G.t+=dt/300;const cl=v=>Math.max(-1,Math.min(1,v)),fx=cl((k.KeyW?1:0)-(k.KeyS?1:0)-(G.jy||0)),fz=cl((k.KeyD?1:0)-(k.KeyA?1:0)+(G.jx||0)),sp=w.gm=='c'?9:5.2,sn=Math.sin(G.yaw),cs=Math.cos(G.yaw);G.vx=(-sn*fx+cs*fz)*sp;G.vz=(-cs*fx-sn*fz)*sp;
 if(w.gm=='c')G.vy=((k.Space?1:0)-(k.ShiftLeft?1:0))*8;else{G.vy=Math.max(-18,G.vy-25*dt);if(k.Space&&G.og)G.vy=8.5}
 G.og=0;for(const[a,v]of[['x',G.vx],['y',G.vy],['z',G.vz]]){const d=v*dt;G[a]+=d;if(hit()){G[a]-=d;if(a=='y'){if(G.vy<0)G.og=1;G.vy=0}}}
