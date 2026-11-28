@@ -81,11 +81,12 @@ WP=w=>IDB.then(db=>db?idb('readwrite',s=>s.put(w)):void MEM.set(w.id,w)),WD=i=>I
 IDB.then(db=>{if(!db)setTimeout(()=>alert('This browser blocked on-device storage, so worlds will only last until you close the tab. Try opening the file in Chrome or Edge.'),500)});
 /* validate any world coming from disk, an import or the old cloud copy */
 const ob=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{},cp=(o,f)=>{const r={};for(const k in ob(o)){if(k=='__proto__')continue;const v=f(o[k]);if(v!==undefined)r[k]=v}return r},
-okS=s=>s&&IN[s.i]&&Number.isInteger(s.c)&&s.c>0?{i:+s.i,c:Math.min(s.c,MX(+s.i))}:null,okB=v=>typeof v=='number'&&(v===0||TX[v])?v:undefined,mkInv=a=>Array.from({length:36},(_,j)=>okS(Array.isArray(a)?a[j]:0));
+okS=s=>s&&IN[s.i]&&Number.isInteger(s.c)&&s.c>0?{i:+s.i,c:Math.min(s.c,MX(+s.i))}:null,okB=v=>typeof v=='number'&&(v===0||TX[v])?v:undefined,mkInv=a=>Array.from({length:36},(_,j)=>okS(Array.isArray(a)?a[j]:0)),
+okPos=p=>Array.isArray(p)&&p.length==3&&p.every(Number.isFinite)?[+p[0],+p[1],+p[2]]:undefined;
 function migW(w){if(w.v>=2)return;const n={};for(const k in w.ed){const p=k.split(',');if(p.length!=3)continue;const c=(p[0]>>4)+','+(p[2]>>4);(n[c]||(n[c]={}))[k]=w.ed[k]}w.ed=n;w.v=2;w.sx=32;w.sz=32}
 function cleanW(d,o){if(!d||typeof d!='object')return null;const v2=d.v>=2,w={id:typeof d.id=='string'&&d.id?d.id.slice(0,40):id(),o:o||String(d.o||me),n:String(d.n||'Imported world').slice(0,40),fl:d.fl?1:0,gm:d.gm=='c'?'c':'s',tm:['c','d','n'].includes(d.tm)?d.tm:'c',
 sd:Number.isFinite(+d.sd)?Math.trunc(+d.sd)%1000000:0,lp:+d.lp||0,v:v2?2:0,sx:+d.sx||0,sz:+d.sz||0,ed:v2?cp(d.ed,e=>cp(e,okB)):cp(d.ed,okB),mt:cp(d.mt,v=>typeof v=='number'?v:undefined),
-ch:cp(d.ch,a=>Array.isArray(a)?Array.from({length:27},(_,j)=>okS(a[j])):undefined),fu:cp(d.fu,f=>f&&Array.isArray(f.s)?{s:[0,1,2].map(j=>okS(f.s[j])),bt:+f.bt||0,mb:+f.mb||1,ct:+f.ct||0}:undefined),pl:cp(d.pl,a=>Array.isArray(a)?mkInv(a):undefined)};
+ch:cp(d.ch,a=>Array.isArray(a)?Array.from({length:27},(_,j)=>okS(a[j])):undefined),fu:cp(d.fu,f=>f&&Array.isArray(f.s)?{s:[0,1,2].map(j=>okS(f.s[j])),bt:+f.bt||0,mb:+f.mb||1,ct:+f.ct||0}:undefined),pl:cp(d.pl,a=>Array.isArray(a)?mkInv(a):undefined),plPos:cp(d.plPos,okPos)};
 if(Array.isArray(d.sp)&&d.sp.length==3&&d.sp.every(Number.isFinite))w.sp=d.sp.slice();migW(w);return w}
 /* one-time moves of older saves onto the device */
 async function migLocal(){if(localStorage.blocky_mw)return;try{const d=JSON.parse(localStorage.blocky_local||'null');if(d&&d.w)for(const x of d.w){const c=cleanW(x,'__local');if(c&&!(await WG(c.id)))await WP(c)}}catch(e){console.warn(e)}localStorage.blocky_mw=1}
@@ -161,7 +162,7 @@ return X()+`<div class=wrap>${hd('Worlds')}${tb}<div class=acts><button class=b 
 (ws.map(w=>`<div class=wcard><div class=wi><b>${esc(w.n)}</b><small>${w.fl?'Flat':'Normal'} · ${w.gm=='c'?'Creative':'Survival'} · ${ago(w.lp)}</small></div><div class=wb><button class="b s" onclick="play('${w.id}')">▶ Play</button><button class="b s g" onclick="go('ed','${w.id}')">Edit</button><button class="b s g" onclick="exportW('${w.id}')">⇩ Export</button></div></div>`).join('')||'<p class=hint>No worlds yet. Create one, or import a .blocky file.</p>')+`</div><input type=file id=imf accept=".blocky,.json,application/json" hidden onchange="impF(this)">`};
 SC.cre=()=>X('play')+`<div class=wrap>${hd('Create world')}<div class=panel><label>World name</label><input id=wn placeholder="New world" maxlength=32><label>World type</label><select id=wt>${opt([[0,'Normal (trees, mountains, caves)'],[1,'Flat']])}</select><label>Gamemode</label><select id=wg>${opt([['s','Survival'],['c','Creative']])}</select><label>Daylight</label><select id=wd>${opt(dd)}</select><label>Seed (optional)</label><input id=wsd placeholder="Leave empty for a random world"><button class=b onclick="mk()">Create world</button></div><p class=hint>Worlds are endless and load as you explore.</p></div>`;
 async function mk(){const n=$('#wn').value.trim()||'New world',q=$('#wsd').value.trim();let sd=Math.floor(Math.random()*1e6);if(q!==''){if(/^-?\d+$/.test(q))sd=+q%1e6;else{let h=7;for(const c of q)h=(h*31+c.charCodeAt(0))|0;sd=Math.abs(h)%1e6}}
-await WP({id:id(),o:me,n,fl:+$('#wt').value,gm:$('#wg').value,tm:$('#wd').value,sd,v:2,ed:{},mt:{},ch:{},fu:{},pl:{},lp:0});go('play')}
+await WP({id:id(),o:me,n,fl:+$('#wt').value,gm:$('#wg').value,tm:$('#wd').value,sd,v:2,ed:{},mt:{},ch:{},fu:{},pl:{},plPos:{},lp:0});go('play')}
 SC.ed=async i=>{const w=await WG(i);if(!w)return SC.e404();return X('play')+`<div class=wrap>${hd('Edit world')}<div class=panel><label>World name</label><input id=en value="${esc(w.n)}" maxlength=40><label>Daylight</label><select id=et>${opt(dd,w.tm)}</select><button class=b onclick="ee('${i}')">Save</button><button class="b g" onclick="exportW('${i}')">⇩ Export world</button><button class="b r" onclick="dw('${i}')">Delete world</button></div></div>`};
 const ee=async i=>{const w=await WG(i);w.n=$('#en').value.trim()||w.n;w.tm=$('#et').value;await WP(w);go('play')},dw=async i=>{if(confirm('Delete this world from this device? This cannot be undone.')){await WD(i);go('play')}};
 SC.e404=()=>`<div class=wrap><h1 class=logo>404</h1><p class=tag>World not found</p><button class="b" onclick="go('play')">Close</button></div>`;
@@ -261,7 +262,8 @@ for(const o of ORD){if(o[2]>(R+1)*(R+1))break;if(!CK.has(ck(pcx+o[0],pcz+o[1])))
 n=0;for(const o of ORD){if(o[2]>R*R)break;const c=CK.get(ck(pcx+o[0],pcz+o[1]));if(c&&!c.ok){build(c.cx,c.cz);if(c.ok&&(++n>=3||performance.now()-t0>9))break}}
 if((G.uf=(G.uf||0)+1)%30==0)for(const[k,c]of CK)if((c.cx-pcx)**2+(c.cz-pcz)**2>(R+3)**2){if(c.m){sc.remove(c.m);c.m.geometry.dispose()}CK.delete(k)}}
 let SVT=0;
-function svw(now){if(!G||G.w.mp)return;const w=G.w;w.lp=Date.now();const put=()=>WP(w).catch(()=>toast('Could not save world (storage full?)'));if(now){clearTimeout(SVT);SVT=0;return put()}if(!SVT)SVT=setTimeout(()=>{SVT=0;put()},2000)}
+function syncSelfToWorld(){if(!G)return;G.w.pl=G.w.pl||{};G.w.plPos=G.w.plPos||{};G.w.pl[me]=G.inv.map(s=>s?{i:s.i,c:s.c}:null);G.w.plPos[me]=[+G.x.toFixed(3),+G.y.toFixed(3),+G.z.toFixed(3)]}
+function svw(now){if(!G||G.w.mp)return;syncSelfToWorld();const w=G.w;w.lp=Date.now();const put=()=>WP(w).catch(()=>toast('Could not save world (storage full?)'));if(now){clearTimeout(SVT);SVT=0;return put()}if(!SVT)SVT=setTimeout(()=>{SVT=0;put()},2000)}
 function setB(x,y,z,t){if(y<0||y>=H)return;const cx=x>>4,cz=z>>4,c=CK.get(ck(cx,cz));if(!c)return;c.b[CI(x&15,y,z&15)]=t;if(t&&y>=c.top)c.top=y+1;const e=G.w.ed[cx+','+cz]||(G.w.ed[cx+','+cz]={});e[kk(x,y,z)]=t;if(G.mp&&!G.mpA)mpEv({k:'b',x,y,z,b:t});rb(x,z);svw()}
 const AC=[
 {id:'steps',n:'First Steps',d:'Walk 20 blocks',r:5},
@@ -364,18 +366,20 @@ let RU=null,RM={};
 function mpWatch(){if(RU||!FB||OFF())return;RU=FB.onSnapshot(FB.collection(FB.db,'rooms'),s=>{s.docChanges().forEach(c=>{if(c.type=='removed')delete RM[c.doc.id];else RM[c.doc.id]={...c.doc.data(),_r:Date.now()}});mpRender()},e=>{console.error(e);RU=null;const el=$('#mpl');if(el)el.innerHTML='<p class=hint>Could not load multiplayer ('+e.code+'). Check your Firestore rules.</p>'})}
 function mpRender(){const e=$('#mpl');if(!e)return;if(OFF()){e.innerHTML='<p class=hint>Multiplayer needs an online account.</p>';return}const now=Date.now(),l=(U().fr||[]).filter(f=>RM[f]&&now-RM[f]._r<25000);
 e.innerHTML=l.map(f=>`<div class=wcard><div class=wi><b>${esc(f)}</b><small>${esc(RM[f].wn)} · ${RM[f].gm=='c'?'Creative':'Survival'}</small></div><div class=wb><button class="b s" onclick="joinMP('${f}')">Join</button></div></div>`).join('')||'<p class=hint>None of your friends are in a world right now.</p>';clearTimeout(mpRender.h);mpRender.h=setTimeout(mpRender,4000)}
-function joinMP(h){const r=RM[h];if(!r)return;startW({id:'mp_'+h,n:h+"'s world",o:me,sd:r.sd,fl:r.fl,gm:r.gm,tm:r.tm,t:r.wt||0,v:2,ed:JSON.parse(r.ed||'{}'),mt:JSON.parse(r.mt||'{}'),ch:JSON.parse(r.ch||'{}'),fu:JSON.parse(r.fu||'{}'),pl:{},lp:Date.now(),mp:{host:h,sid:r.sid}})}
+function joinMP(h){const r=RM[h];if(!r)return;const pl=JSON.parse(r.pl||'{}'),plPos=JSON.parse(r.plPos||'{}'),myInv=Array.isArray(pl[me])?mkInv(pl[me]):new Array(36).fill(null),myPos=okPos(plPos[me]);
+startW({id:'mp_'+h,n:h+"'s world",o:me,sd:r.sd,fl:r.fl,gm:r.gm,tm:r.tm,t:r.wt||0,v:2,ed:JSON.parse(r.ed||'{}'),mt:JSON.parse(r.mt||'{}'),ch:JSON.parse(r.ch||'{}'),fu:JSON.parse(r.fu||'{}'),pl:{[me]:myInv},plPos:myPos?{[me]:myPos}:{},sp:myPos||undefined,lp:Date.now(),mp:{host:h,sid:r.sid}})}
 const sk64=i=>{const c=cv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;if(i.height>i.width*.75)x.drawImage(i,0,0,i.width,Math.min(i.height,i.width),0,0,64,64);else{x.drawImage(i,0,0,i.width,Math.min(i.height,i.width/2),0,0,64,32);x.drawImage(c,0,16,16,16,16,48,16,16);x.drawImage(c,40,16,16,16,32,48,16,16)}return c};
 async function mkPl(n){const u=DB.u[n],i=await ld(u&&u.skin||defSkin(0)),tx=new THREE.CanvasTexture(sk64(i));tx.magFilter=tx.minFilter=THREE.NearestFilter;const M=new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5}),pt=(w,h,d,u,v,pv)=>new THREE.Mesh(limb(w,h,d,u,v,PS,pv),M),
 h=pt(8,8,8,0,0,0),b=pt(8,12,4,16,16,0),aR=pt(4,12,4,40,16,1),aL=pt(4,12,4,32,48,1),lR=pt(4,12,4,0,16,1),lL=pt(4,12,4,16,48,1);h.geometry.translate(0,4*PS,0);h.position.y=24*PS;b.position.y=18*PS;aR.position.set(6*PS,24*PS,0);aL.position.set(-6*PS,24*PS,0);lR.position.set(2*PS,12*PS,0);lL.position.set(-2*PS,12*PS,0);
 const g=new THREE.Group();g.add(h,b,aR,aL,lR,lL);const q=cv(128,32),y=q.getContext('2d');y.font='bold 20px sans-serif';y.textAlign='center';y.fillStyle='#fff';y.shadowColor='#000';y.shadowBlur=4;y.fillText(n,64,22);
 const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(q),depthTest:false}));sp.scale.set(1.6,.4,1);sp.position.y=2.2;g.add(sp);g.userData={h,aR,aL,lR,lL,hi:null,hk:0};return g}
-function mpPub(){if(!G||!G.mp||!G.mp.h)return;const w=G.w,ed=JSON.stringify(w.ed),mt=JSON.stringify(w.mt),ch=JSON.stringify(w.ch),fu=JSON.stringify(w.fu);
-FB.setDoc(FB.doc(FB.db,'rooms',me),{host:me,wn:w.n,sd:w.sd,fl:!!w.fl,gm:w.gm||'s',tm:w.tm||'c',wt:G.t,sid:G.mp.sid,t:Date.now(),ed:ed.length<7e5?ed:'{}',mt:mt.length<1e5?mt:'{}',ch:ch.length<1e5?ch:'{}',fu:fu.length<1e5?fu:'{}'}).catch(()=>{})}
+function mpPub(){if(!G||!G.mp||!G.mp.h)return;syncSelfToWorld();const w=G.w,ed=JSON.stringify(w.ed),mt=JSON.stringify(w.mt),ch=JSON.stringify(w.ch),fu=JSON.stringify(w.fu),pl=JSON.stringify(w.pl||{}),plPos=JSON.stringify(w.plPos||{});
+FB.setDoc(FB.doc(FB.db,'rooms',me),{host:me,wn:w.n,sd:w.sd,fl:!!w.fl,gm:w.gm||'s',tm:w.tm||'c',wt:G.t,sid:G.mp.sid,t:Date.now(),ed:ed.length<7e5?ed:'{}',mt:mt.length<1e5?mt:'{}',ch:ch.length<1e5?ch:'{}',fu:fu.length<1e5?fu:'{}',pl:pl.length<1e5?pl:'{}',plPos:plPos.length<5e4?plPos:'{}'}).catch(()=>{})}
 function mpEv(o){if(!G||!G.mp)return;FB.setDoc(FB.doc(FB.db,'rooms',G.mp.host,'ev',id()),{k:'b',...o,by:me,sid:G.mp.sid,t:Date.now()}).catch(()=>{})}
 function mpSyncMobs(){if(!G||!G.mp||!G.mp.h)return;const m={};for(const x of G.mb)m[x.id]={t:x.t,x:+x.x.toFixed(2),y:+x.y.toFixed(2),z:+x.z.toFixed(2),yaw:+x.yaw.toFixed(2),hp:x.hp};
 FB.setDoc(FB.doc(FB.db,'rooms',me,'state','mobs'),{sid:G.mp.sid,m,t:Date.now()}).catch(()=>{})}
 function kickOwnerLeft(){if(!G||!G.mp||G.mp.h)return;stopW(true)}
+function mpSendState(){if(!G||!G.mp)return Promise.resolve();syncSelfToWorld();return FB.setDoc(FB.doc(FB.db,'rooms',G.mp.host,'pl',me),{x:+G.x.toFixed(3),y:+G.y.toFixed(3),z:+G.z.toFixed(3),yaw:+G.yaw.toFixed(3),pitch:+G.pitch.toFixed(3),gm:G.w.gm,sel:G.inv[G.sel]?G.inv[G.sel].i:0,sa:(G.mining||G.sa>=0)?1:0,inv:G.w.pl[me]||[],t:Date.now(),sid:G.mp.sid}).catch(()=>{})}
 function mpStart(w,host,sid){const M=G.mp={host,sid:sid||id(),h:!sid,rp:{},pd:{},seen:new Set()};
 if(M.h){mpPub();mpSyncMobs();FB.getDocs(FB.collection(FB.db,'rooms',host,'ev')).then(q=>q.forEach(d=>FB.deleteDoc(d.ref).catch(()=>{}))).catch(()=>{})}
 else{M.u0=FB.onSnapshot(FB.doc(FB.db,'rooms',host),s=>{if(!G||G.mp!==M)return;if(!s.exists()){kickOwnerLeft();return}const d=s.data();if(d.sid!=M.sid){kickOwnerLeft();return}w.gm=d.gm||'s';w.tm=d.tm||'c';if(Math.abs(G.t-(d.wt||0))>.03)G.t=d.wt||0;hud()},()=>kickOwnerLeft())}
@@ -388,16 +392,21 @@ else if(k=='fu'){if(d.v===null)delete w.fu[d.key];else w.fu[d.key]=d.v;if(G.ui==
 else if(k=='hm'&&M.h){const m=G.mb.find(x=>x.id==d.id);if(m){m.hp-=d.dm;m.kx=d.kx;m.kz=d.kz;m.vy=4;m.og=0;m.fl=3;if(m.hp<=0)m.dead=1;mpSyncMobs()}}
 else if(k=='pvp'&&d.to==me){G.vx+=d.kx||0;G.vz+=d.kz||0;G.vy=4;hurt(d.dm||2)}
 else if(k=='ar'&&!M.h){const mm=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.5),new THREE.MeshBasicMaterial({color:'#8a6a3a'}));sc.add(mm);G.ar.push({m:mm,x:d.x,y:d.y,z:d.z,vx:d.vx,vy:d.vy,vz:d.vz,t:0})}}));
-M.u2=FB.onSnapshot(FB.collection(FB.db,'rooms',host,'pl'),s=>s.docChanges().forEach(c=>{const n=c.doc.id,d=c.doc.data();if(c.type=='removed'){const r=M.rp[n];if(r){sc.remove(r.g);delete M.rp[n]}return}if(n==me||d.sid!=M.sid)return;const r=M.rp[n],v={x:d.x,y:d.y,z:d.z,yaw:d.yaw,pitch:d.pitch,gm:d.gm||'s',sel:d.sel||0,sa:d.sa||0,seen:performance.now()};if(r){Object.assign(r,v);return}if(M.pd[n])return;M.pd[n]=1;
+M.u2=FB.onSnapshot(FB.collection(FB.db,'rooms',host,'pl'),s=>s.docChanges().forEach(c=>{const n=c.doc.id,d=c.doc.data();if(c.type=='removed'){const r=M.rp[n];if(r){if(M.h&&r){w.pl=w.pl||{};w.plPos=w.plPos||{};if(Array.isArray(r.inv))w.pl[n]=mkInv(r.inv);w.plPos[n]=[+r.x.toFixed(3),+r.y.toFixed(3),+r.z.toFixed(3)]}sc.remove(r.g);delete M.rp[n]}return}if(n==me||d.sid!=M.sid)return;const r=M.rp[n],v={x:d.x,y:d.y,z:d.z,yaw:d.yaw,pitch:d.pitch,gm:d.gm||'s',sel:d.sel||0,sa:d.sa||0,inv:Array.isArray(d.inv)?mkInv(d.inv):undefined,seen:performance.now()};
+if(M.h){w.pl=w.pl||{};w.plPos=w.plPos||{};if(v.inv)w.pl[n]=v.inv;w.plPos[n]=[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]}
+if(r){Object.assign(r,v);return}if(M.pd[n])return;M.pd[n]=1;
 mkPl(n).then(g=>{M.pd[n]=0;if(G&&G.mp===M){g.position.set(d.x,d.y,d.z);sc.add(g);M.rp[n]={g,...v}}})}));
 if(!M.h)M.u3=FB.onSnapshot(FB.doc(FB.db,'rooms',host,'state','mobs'),s=>{if(!s.exists()||!G||G.mp!==M)return;const d=s.data();if(d.sid!=M.sid)return;const mm=d.m||{};
 for(const mid in mm){const info=mm[mid];let m=G.mb.find(x=>x.id==mid);if(!m)m=addMob(info.t,info.x,info.y,info.z,mid);m.tx=info.x;m.ty=info.y;m.tz=info.z;m.tyaw=info.yaw;m.hp=info.hp}
 G.mb=G.mb.filter(m=>{if(!mm[m.id]){sc.remove(m.g);return 0}return 1})})}
-function mpStop(kicked){const M=G&&G.mp;if(!M)return;G.mp=null;M.u0&&M.u0();M.u1&&M.u1();M.u2&&M.u2();M.u3&&M.u3();for(const n in M.rp)sc.remove(M.rp[n].g);if(M.h){FB.setDoc(FB.doc(FB.db,'rooms',M.host,'ev',id()),{k:'bye',by:me,sid:M.sid,t:Date.now()}).catch(()=>{});FB.deleteDoc(FB.doc(FB.db,'rooms',M.host,'state','mobs')).catch(()=>{});FB.deleteDoc(FB.doc(FB.db,'rooms',M.host)).catch(()=>{})}else if(!kicked){FB.deleteDoc(FB.doc(FB.db,'rooms',M.host,'pl',me)).catch(()=>{})}}
-function mpTick(dt){const M=G.mp;if(!M)return;M.a=(M.a||0)+dt;const hs=G.inv[G.sel]?G.inv[G.sel].i:0,sw=(G.mining||G.sa>=0)?1:0;
-if(M.a>.15){M.a=0;FB.setDoc(FB.doc(FB.db,'rooms',M.host,'pl',me),{x:+G.x.toFixed(3),y:+G.y.toFixed(3),z:+G.z.toFixed(3),yaw:+G.yaw.toFixed(3),pitch:+G.pitch.toFixed(3),gm:G.w.gm,sel:hs,sa:sw,t:Date.now(),sid:M.sid}).catch(()=>{})}
+function mpStop(kicked){const M=G&&G.mp;if(!M)return;G.mp=null;M.u0&&M.u0();M.u1&&M.u1();M.u2&&M.u2();M.u3&&M.u3();
+if(M.h){for(const n in M.rp){const r=M.rp[n];G.w.pl=G.w.pl||{};G.w.plPos=G.w.plPos||{};if(Array.isArray(r.inv))G.w.pl[n]=mkInv(r.inv);G.w.plPos[n]=[+r.x.toFixed(3),+r.y.toFixed(3),+r.z.toFixed(3)];sc.remove(r.g)}
+FB.setDoc(FB.doc(FB.db,'rooms',M.host,'ev',id()),{k:'bye',by:me,sid:M.sid,t:Date.now()}).catch(()=>{});FB.deleteDoc(FB.doc(FB.db,'rooms',M.host,'state','mobs')).catch(()=>{});FB.deleteDoc(FB.doc(FB.db,'rooms',M.host)).catch(()=>{})}
+else{for(const n in M.rp)sc.remove(M.rp[n].g);if(!kicked){mpSendState().then(()=>FB.deleteDoc(FB.doc(FB.db,'rooms',M.host,'pl',me)).catch(()=>{}))}}}
+function mpTick(dt){const M=G.mp;if(!M)return;M.a=(M.a||0)+dt;
+if(M.a>.15){M.a=0;mpSendState()}
 if(M.h){M.b=(M.b||0)+dt;if(M.b>5){M.b=0;mpPub()}M.c=(M.c||0)+dt;if(M.c>.4){M.c=0;mpSyncMobs()}}const now=performance.now();
-for(const n in M.rp){const r=M.rp[n],g=r.g;if(now-r.seen>6000){sc.remove(g);delete M.rp[n];continue}const k=Math.min(1,dt*12),dx=r.x-g.position.x,dz=r.z-g.position.z;g.position.x+=dx*k;g.position.y+=(r.y-g.position.y)*k;g.position.z+=dz*k;g.rotation.y=r.yaw;
+for(const n in M.rp){const r=M.rp[n],g=r.g;if(now-r.seen>6000){if(M.h){G.w.pl=G.w.pl||{};G.w.plPos=G.w.plPos||{};if(Array.isArray(r.inv))G.w.pl[n]=mkInv(r.inv);G.w.plPos[n]=[+r.x.toFixed(3),+r.y.toFixed(3),+r.z.toFixed(3)]}sc.remove(g);delete M.rp[n];continue}const k=Math.min(1,dt*12),dx=r.x-g.position.x,dz=r.z-g.position.z;g.position.x+=dx*k;g.position.y+=(r.y-g.position.y)*k;g.position.z+=dz*k;g.rotation.y=r.yaw;
 const mv=Math.min(1,Math.hypot(dx,dz)*6),s=Math.sin(now/130)*.8*mv,u=g.userData,sw2=r.sa?Math.abs(Math.sin(now/90))*1.6:0;u.h.rotation.x=r.pitch;u.aR.rotation.x=-s-sw2;u.aL.rotation.x=s;u.lR.rotation.x=s;u.lL.rotation.x=-s;
 if(u.hk!==r.sel){u.hk=r.sel;if(u.hi){u.aR.remove(u.hi);u.hi.geometry.dispose();u.hi=null}if(r.sel){const m=itemMesh(r.sel);if(m){hsc.remove(m);m.scale.setScalar(m.userData.sp?.45:.28);m.position.set(0,-10*PS,-.18);u.aR.add(m);u.hi=m}}}}}
 const toast=m=>{const e=$('#tt');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
@@ -497,12 +506,13 @@ $('#iv').addEventListener('mousedown',e=>{const el=e.target.closest('.sl');if(!e
 /* ===== WORLD LIFECYCLE (worlds are stored on this device) ===== */
 async function play(i){if(G)return;const w=await WG(i);if(!w)return go('e404');startW(w)}
 async function startW(w){ui.className='';ui.style.display='block';ui.innerHTML='<div class=wrap><h1 class=logo>BLOCKY</h1><p class=tag>Generating world...</p><div class=bar><i></i></div></div>';await new Promise(r=>setTimeout(r,40));
-['ed','mt','ch','fu','pl'].forEach(k=>w[k]=w[k]||{});CK.clear();
-G={hp:20,mb:[],ar:[],w,x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,inv:w.pl[me]||(w.pl[me]=new Array(36).fill(null)),sel:0,t:w.t||0,og:0,pause:0,ui:0,keys:{},mining:0,bp:0,bk:'',jx:0,jy:0,view:0,wt:0,sa:-1};await buildPlayer();
-const px=w.sp?w.sp[0]:(w.sx||0)+.5,pz=w.sp?w.sp[2]:(w.sz||0)+.5,pcx=Math.floor(px)>>4,pcz=Math.floor(pz)>>4;
+['ed','mt','ch','fu','pl','plPos'].forEach(k=>w[k]=w[k]||{});CK.clear();
+const savedPos=okPos(w.plPos[me]),savedInv=Array.isArray(w.pl[me])?mkInv(w.pl[me]):new Array(36).fill(null);
+G={hp:20,mb:[],ar:[],w,x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,inv:savedInv,sel:0,t:w.t||0,og:0,pause:0,ui:0,keys:{},mining:0,bp:0,bk:'',jx:0,jy:0,view:0,wt:0,sa:-1};w.pl[me]=G.inv;await buildPlayer();
+const refPos=savedPos||(w.sp?w.sp:[(w.sx||0)+.5,0,(w.sz||0)+.5]),px=refPos[0],pz=refPos[2],pcx=Math.floor(px)>>4,pcz=Math.floor(pz)>>4;
 for(const o of ORD){if(o[2]>9)break;ensure(pcx+o[0],pcz+o[1])}for(const o of ORD){if(o[2]>4)break;build(pcx+o[0],pcz+o[1])}
 const sx=Math.floor(px),sz=Math.floor(pz);let y=H-1;while(y>0&&(!gb(sx,y,sz)||gb(sx,y,sz)==4||gb(sx,y,sz)==5))y--;
-G.sp=w.sp||[px,y+1,pz];[G.x,G.y,G.z]=G.sp;if(w.gm=='c'&&G.inv.every(s=>!s))[1,2,3,4,6,8,7,5,14].forEach(i=>give(i,64));
+G.sp=w.sp||[px,y+1,pz];[G.x,G.y,G.z]=savedPos||G.sp;if(w.gm=='c'&&G.inv.every(s=>!s))[1,2,3,4,6,8,7,5,14].forEach(i=>give(i,64));
 ui.style.display='none';$('#hud').style.display='flex';$('#cr').style.display='block';hud();lock();$('#mc').style.display=TOUCH?'block':'none';last=performance.now();if(!OFF()&&FB)w.mp?mpStart(w,w.mp.host,w.mp.sid):mpStart(w,me);requestAnimationFrame(loop)}
 function stopW(kicked){if(!G)return;mpStop(kicked);G.mb.forEach(m=>sc.remove(m.g));G.ar.forEach(a=>sc.remove(a.m));{const h=$('#hp');if(h)h.remove()}closeUI();svw(1);for(const[k,c]of CK)if(c.m){sc.remove(c.m);c.m.geometry.dispose()}CK.clear();document.exitPointerLock();G=null;$('#hud').style.display='none';$('#cr').style.display='none';$('#mc').style.display='none';$('#pb').style.width=0;if(kicked){T.pm='m';go('e404')}}
 addEventListener('pagehide',()=>{if(G)svw(1)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)svw(1)});
