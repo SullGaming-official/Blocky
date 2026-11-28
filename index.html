@@ -134,7 +134,8 @@ ${['boy','girl'].map(k=>`<label class=card><input type=radio name=sk value=${k} 
 const enter=u=>{me=u;localStorage.blocky_me=u;migCloud(u);go('main')};
 async function signin(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!u||!p)return;if(!FB)return noFB();
 try{await FB.signInWithEmailAndPassword(FB.auth,em(u),p)}catch(e){return alert(e.code=='auth/network-request-failed'?'No connection':'Wrong username or password')}
-await sync();const n=Object.keys(DB.u).find(k=>k.toLowerCase()==u.toLowerCase());if(!n){await FB.signOut(FB.auth);stopSync();return alert('No account data found for that username')}enter(n)}
+await sync();const n=Object.keys(DB.u).find(k=>k.toLowerCase()==u.toLowerCase());if(!n){const d=L();d.u[u]={coins:0,skin:defSkin(0),os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};S(d);await flush();
+if(DIRTY.size){await FB.signOut(FB.auth);stopSync();return alert('Signed in, but your account data could not be saved. Check your Firestore rules.')}return enter(u)}enter(n)}
 async function signup(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!/^\w+$/.test(u)||u.startsWith('__')||!p)return alert('Use letters/numbers/_ for the username (not starting with __) and enter a password');
 if(p.length<6)return alert('Password must be at least 6 characters');if(!FB)return noFB();const sk=document.querySelector('[name=sk]:checked').value;let data;
 if(sk=='up'){const f=$('#lf').files[0];if(!f)return alert('Choose a PNG skin');data=await rd(f)}else data=defSkin(sk=='girl');
