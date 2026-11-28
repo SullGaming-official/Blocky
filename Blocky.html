@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Blocky</title>
+<link rel="icon" type="image/png" href="Blocky_Icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#111;color:#f4efe6}
+#g{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:none;overflow:auto;text-align:center;padding:64px 16px 40px;background:linear-gradient(#0d0804d9,#0d0804f2),var(--dirt,#241c16);background-size:auto,96px;image-rendering:pixelated;animation:fi .2s ease-out}
+#ui.o{background:rgba(8,5,3,.72);backdrop-filter:blur(3px);image-rendering:auto}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:560px;margin:0 auto;text-align:center}
+.logo{font:400 clamp(28px,8vw,50px)/1.15 "Press Start 2P",ui-monospace,monospace;color:#f4efe6;margin:4px 0 6px;letter-spacing:2px;text-shadow:3px 3px 0 #5d8a3a,6px 6px 0 #2f4a1c,9px 9px 0 #000a}
+.tag{color:#b9ad9c;margin:16px 0 18px}
+.ttl{font:400 clamp(14px,4vw,19px)/1.4 "Press Start 2P",ui-monospace,monospace;margin:6px 0 18px;text-shadow:2px 2px 0 #000a;color:#f4efe6}
+.panel{background:#2c221bf0;border:3px solid #120c08;box-shadow:inset 2px 2px 0 #ffffff14,inset -2px -2px 0 #0006,0 12px 32px #0009;padding:18px;margin:14px auto;text-align:left}
+.panel .ttl{text-align:center}
+label{display:block;margin:12px 0 4px;color:#b9ad9c;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+input,select{display:block;width:100%;padding:10px 12px;margin:4px 0;background:#150f0b;color:#fff;border:2px solid #4a3a2c;box-shadow:inset 2px 2px 0 #0008;font:inherit;border-radius:0}
+input:focus,select:focus{outline:none;border-color:#79a84d}
+input[type=range]{padding:0;border:0;box-shadow:none;background:none;accent-color:#79a84d;height:26px}
+input[type=file]{width:auto;display:inline-block;border:0;box-shadow:none;background:none;font-size:12px;max-width:100%}
+.b{display:block;width:100%;max-width:340px;margin:10px auto;padding:12px 18px;background:linear-gradient(#7aa94f,#5d8a3a);color:#fff;border:3px solid #1d2d10;box-shadow:inset 2px 2px 0 #b5e08a66,inset -3px -3px 0 #2f4a1c;font:700 15px system-ui,sans-serif;text-shadow:0 2px 0 #0006;cursor:pointer;transition:transform .08s,filter .15s;text-align:center}
+.b:hover{filter:brightness(1.13)}.b:active{transform:translateY(2px)}
+.b.g{background:linear-gradient(#8a8a8a,#6a6a6a);border-color:#1e1e1e;box-shadow:inset 2px 2px 0 #ffffff55,inset -3px -3px 0 #444}
+.b.r{background:linear-gradient(#c24545,#a33);border-color:#511;box-shadow:inset 2px 2px 0 #ff9a9a55,inset -3px -3px 0 #6b1c1c}
+.b.on{background:linear-gradient(#e6b84d,#c18a22);border-color:#5a3e0b;box-shadow:inset 2px 2px 0 #fff3a066,inset -3px -3px 0 #8a5d10}
+.b.s{display:inline-block;width:auto;max-width:none;min-width:0;margin:4px;padding:7px 13px;font-size:13px}
+.x{position:fixed;top:12px;left:12px;margin:0!important;z-index:6}.top{position:fixed;top:12px;right:12px;margin:0!important;z-index:6}
+.pill{display:inline-block;padding:5px 14px;background:#0009;border:2px solid #ffffff22;margin:0 0 14px;font-weight:600}
+.avatar{display:inline-block;padding:6px 30px;background:radial-gradient(circle,#79a84d40,transparent 70%)}
+.tabs{display:flex;gap:6px;justify-content:center;margin:0 0 16px;flex-wrap:wrap}
+.hint{color:#b9ad9c;font-size:13px;margin:12px 0}
+.acts{margin:0 0 14px}
+.wcard,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#2c221bf0;border:3px solid #120c08;box-shadow:inset 2px 2px 0 #ffffff14,inset -2px -2px 0 #0006;padding:10px 12px;margin:10px auto;text-align:left}
+.wcard:hover,.row.click:hover{border-color:#5d8a3a}.row.click{cursor:pointer}
+.wi{display:flex;flex-direction:column;min-width:0}.wi b{font-size:16px;overflow:hidden;text-overflow:ellipsis}.wi small{color:#b9ad9c}
+.wb{display:flex;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
+.card{display:block;margin:0;padding:10px;background:#3a2e25;border:3px solid #120c08;cursor:pointer;text-align:center;text-transform:none;letter-spacing:0;font-size:14px;color:#f4efe6;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-3px);border-color:#79a84d}.card.sel,.card:has(input:checked){border-color:#7f7;box-shadow:0 0 0 2px #7f73}
+.card>input[type=radio]{display:none}.card .up{font-size:40px;height:84px;line-height:84px}
+canvas.pv{image-rendering:pixelated;background:#0003;margin:6px;border:2px solid #ffffff18}img{image-rendering:pixelated}
+.set{display:flex;align-items:center;gap:10px;margin:10px 0}.set label{margin:0;flex:0 0 150px}.set input{margin:0;flex:1}.set b{flex:0 0 84px;text-align:right}
+.bar{width:260px;max-width:80%;height:14px;margin:22px auto;border:3px solid #120c08;background:#150f0b;overflow:hidden}.bar i{display:block;width:40%;height:100%;background:#79a84d;animation:bar 1s ease-in-out infinite alternate}
+@keyframes bar{from{margin-left:0}to{margin-left:60%}}
+#hud{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:none;gap:4px}.hs{width:46px;height:46px;border:3px solid #555;font-size:12px;text-align:right;background:#0006}.hs.a{border-color:#fff}
+#cr{position:fixed;top:50%;left:50%;font-size:26px;transform:translate(-50%,-50%);display:none;pointer-events:none}
+html,body{overscroll-behavior:none}#ui{z-index:5}#hud{z-index:3}
+#mc{position:fixed;inset:0;display:none;z-index:2;user-select:none;-webkit-user-select:none;pointer-events:none}#mc>*{pointer-events:auto;touch-action:none}#lk{position:absolute;inset:0}
+#js{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#fff3;border:2px solid #fff6}#kn{position:absolute;left:45px;top:45px;width:40px;height:40px;border-radius:50%;background:#fffa}
+.mb{position:absolute;width:62px;height:62px;border-radius:50%;background:#0006;border:2px solid #fff8;font-size:24px;display:flex;align-items:center;justify-content:center}
+.t #hud{bottom:auto;top:6px}.t .hs{width:32px;height:36px;font-size:10px}.t #hud{gap:2px}.hs{image-rendering:pixelated;text-shadow:0 0 3px #000,0 0 3px #000}
+#pb{position:fixed;left:50%;top:calc(50% + 26px);height:5px;width:0;background:#fff;transform:translateX(-50%);z-index:3;pointer-events:none}
+#tt{position:fixed;top:30%;left:50%;transform:translateX(-50%);background:#000a;padding:6px 12px;display:none;z-index:4;pointer-events:none}
+#iv{position:fixed;inset:0;z-index:6;display:none;background:rgba(0,0,0,.65);overflow:auto;text-align:center;padding:50px 8px 10px}.pn{display:inline-block;background:#3a2e25;padding:10px;border:3px solid #111;max-width:100%}
+.gr{display:grid;grid-template-columns:repeat(var(--c),40px);gap:3px;justify-content:center}.sl{width:40px;height:40px;background:#222;border:2px solid #666;position:relative;cursor:pointer}.sl img{width:100%;height:100%;image-rendering:pixelated}
+.sl b{position:absolute;right:1px;bottom:0;font-size:12px;text-shadow:0 0 3px #000}.cr2{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px}h3{margin:6px}
+.t .gr{grid-template-columns:repeat(var(--c),34px)}.t .sl{width:34px;height:34px}
+
+.pn{border:3px solid #120c08;box-shadow:inset 2px 2px 0 #ffffff14,inset -2px -2px 0 #0006}.sl{background:#1a1410;border:2px solid #0008;box-shadow:inset 2px 2px 0 #0008,inset -2px -2px 0 #ffffff14}.sl:hover{border-color:#fff}
+#tt{z-index:30}#iv .b.x{position:fixed}
+</style></head><body>
+<canvas id="g"></canvas><div id="cr">+</div><div id="pb"></div><div id="tt"></div><div id="iv"></div><div id="hud"></div><div id="mc"><div id="lk"></div><div id="js"><div id="kn"></div></div>
+<div class="mb" id="bj" style="right:24px;bottom:40px">⤒</div><div class="mb" id="bd" style="right:100px;bottom:20px">⤓</div><div class="mb" id="bb" style="right:100px;bottom:96px">⛏</div><div class="mb" id="bp" style="right:24px;bottom:120px">▣</div><div class="mb" id="bm" style="right:10px;top:50px;width:48px;height:48px">☰</div><div class="mb" id="bi" style="right:10px;top:106px;width:48px;height:48px">🎒</div><div class="mb" id="bv" style="right:10px;top:162px;width:48px;height:48px">📷</div></div><div id="ui"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== DATA LAYER (L/S read+write a Firestore-synced cache; offline mode uses localStorage) ===== */
+const $=s=>document.querySelector(s),L=()=>me=='__local'?JSON.parse(localStorage.blocky_local||'{"u":{},"m":[],"w":[]}'):JSON.parse(JSON.stringify(DB)),S=d=>{if(me=='__local')return localStorage.blocky_local=JSON.stringify(d);DB=d;mark(d)},
+id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),rd=f=>new Promise(r=>{const a=new FileReader;a.onload=()=>r(a.result);a.readAsDataURL(f)}),
+cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let me=localStorage.blocky_me||'',T={p:'w',m:'s',k:'s',a:'a'},G=null,B,last=0;const U=()=>L().u[me],ui=$('#ui');
+const cfgS=()=>Object.assign({s:5,f:70,rd:matchMedia('(pointer:coarse)').matches?4:5},JSON.parse(localStorage.blocky_s||'{}'));
+/* ===== LOCAL WORLD STORAGE (IndexedDB: worlds always live on this device) ===== */
+const IDB=new Promise(r=>{try{const q=indexedDB.open('blocky',1);q.onupgradeneeded=()=>q.result.createObjectStore('w',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}),MEM=new Map(),
+idb=(m,f)=>IDB.then(db=>new Promise((res,rej)=>{const t=db.transaction('w',m),q=f(t.objectStore('w'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)})),
+WL=()=>IDB.then(db=>db?idb('readonly',s=>s.getAll()):[...MEM.values()]),WG=i=>IDB.then(db=>db?idb('readonly',s=>s.get(i)):MEM.get(i)),
+WP=w=>IDB.then(db=>db?idb('readwrite',s=>s.put(w)):void MEM.set(w.id,w)),WD=i=>IDB.then(db=>db?idb('readwrite',s=>s.delete(i)):void MEM.delete(i));
+IDB.then(db=>{if(!db)setTimeout(()=>alert('This browser blocked on-device storage, so worlds will only last until you close the tab. Try opening the file in Chrome or Edge.'),500)});
+/* validate any world coming from disk, an import or the old cloud copy */
+const ob=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{},cp=(o,f)=>{const r={};for(const k in ob(o)){if(k=='__proto__')continue;const v=f(o[k]);if(v!==undefined)r[k]=v}return r},
+okS=s=>s&&IN[s.i]&&Number.isInteger(s.c)&&s.c>0?{i:+s.i,c:Math.min(s.c,MX(+s.i))}:null,okB=v=>typeof v=='number'&&(v===0||TX[v])?v:undefined,mkInv=a=>Array.from({length:36},(_,j)=>okS(Array.isArray(a)?a[j]:0));
+function migW(w){if(w.v>=2)return;const n={};for(const k in w.ed){const p=k.split(',');if(p.length!=3)continue;const c=(p[0]>>4)+','+(p[2]>>4);(n[c]||(n[c]={}))[k]=w.ed[k]}w.ed=n;w.v=2;w.sx=32;w.sz=32}
+function cleanW(d,o){if(!d||typeof d!='object')return null;const v2=d.v>=2,w={id:typeof d.id=='string'&&d.id?d.id.slice(0,40):id(),o:o||String(d.o||me),n:String(d.n||'Imported world').slice(0,40),fl:d.fl?1:0,gm:d.gm=='c'?'c':'s',tm:['c','d','n'].includes(d.tm)?d.tm:'c',
+sd:Number.isFinite(+d.sd)?Math.trunc(+d.sd)%1000000:0,lp:+d.lp||0,v:v2?2:0,sx:+d.sx||0,sz:+d.sz||0,ed:v2?cp(d.ed,e=>cp(e,okB)):cp(d.ed,okB),mt:cp(d.mt,v=>typeof v=='number'?v:undefined),
+ch:cp(d.ch,a=>Array.isArray(a)?Array.from({length:27},(_,j)=>okS(a[j])):undefined),fu:cp(d.fu,f=>f&&Array.isArray(f.s)?{s:[0,1,2].map(j=>okS(f.s[j])),bt:+f.bt||0,mb:+f.mb||1,ct:+f.ct||0}:undefined),pl:cp(d.pl,a=>Array.isArray(a)?mkInv(a):undefined)};
+if(Array.isArray(d.sp)&&d.sp.length==3&&d.sp.every(Number.isFinite))w.sp=d.sp.slice();migW(w);return w}
+/* one-time moves of older saves onto the device */
+async function migLocal(){if(localStorage.blocky_mw)return;try{const d=JSON.parse(localStorage.blocky_local||'null');if(d&&d.w)for(const x of d.w){const c=cleanW(x,'__local');if(c&&!(await WG(c.id)))await WP(c)}}catch(e){console.warn(e)}localStorage.blocky_mw=1}
+async function migCloud(u){if(!FB||u=='__local'||localStorage['blocky_cw_'+u])return;try{const q=await FB.getDocs(FB.query(FB.collection(FB.db,'worlds'),FB.where('o','==',u)));
+for(const d of q.docs){const r=d.data(),{b,...m}=r,c=cleanW({...m,...JSON.parse(b||'{}')},u);if(c&&!(await WG(c.id)))await WP(c)}localStorage['blocky_cw_'+u]=1}catch(e){console.warn(e)}}
+/* ===== FIREBASE SYNC (accounts + marketplace only) ===== */
+let FB=null,DB={u:{},m:[]},UNS=[],FT=0;const SH={},DIRTY=new Set(),COL={u:'users',m:'market'},fbReady=new Promise(r=>window.fbDone=r),
+em=u=>u.toLowerCase()+'@blocky.app',noFB=()=>alert('Online features are unavailable right now. Use Skip for offline mode.'),
+ENT=k=>{const t=k[0],i=k.slice(2);return t=='u'?DB.u[i]:DB.m.find(x=>x.id==i)};
+function mark(d){const seen=new Set(),chk=(k,e)=>{seen.add(k);const s=JSON.stringify(e);if(SH[k]!==s){SH[k]=s;DIRTY.add(k)}};
+for(const n in d.u)chk('u/'+n,d.u[n]);(d.m||[]).forEach(e=>chk('m/'+e.id,e));
+for(const k in SH)if(!seen.has(k)){delete SH[k];DIRTY.add(k)}if(DIRTY.size&&!FT)FT=setTimeout(flush,2000)}
+async function flush(){clearTimeout(FT);FT=0;if(!FB||me=='__local'||!FB.auth.currentUser||!DIRTY.size)return;const ks=[...DIRTY];DIRTY.clear();
+await Promise.all(ks.map(async k=>{const e=ENT(k),r=FB.doc(FB.db,COL[k[0]],k.slice(2));try{if(e===undefined)await FB.deleteDoc(r);else await FB.setDoc(r,JSON.parse(JSON.stringify(e)))}
+catch(x){console.error('save failed',k,x);DIRTY.add(k);toast('Could not save online ('+(x.code||'error')+')')}}))}
+function apply(t,c){const id=c.doc.id,k=t+'/'+id;if(DIRTY.has(k))return;
+if(c.type=='removed'){if(t=='u')delete DB.u[id];else DB[t]=DB[t].filter(x=>x.id!=id);delete SH[k];return}
+const v=c.doc.data();if(t=='u')DB.u[id]=v;else{const a=DB[t],j=a.findIndex(x=>x.id==id);j<0?a.push(v):a[j]=v}SH[k]=JSON.stringify(v)}
+const sync=async()=>{if(UNS.length)return;await Promise.all(['u','m'].map(t=>new Promise(res=>{let f=1;
+const un=FB.onSnapshot(FB.collection(FB.db,COL[t]),s=>{s.docChanges().forEach(c=>apply(t,c));if(f){f=0;res()}},e=>{console.error(e);if(f){f=0;res();alert('Could not load online data ('+e.code+'). Check your Firestore rules.')}});UNS.push(un)})))},
+stopSync=()=>{UNS.forEach(f=>f());UNS=[];DB={u:{},m:[]};for(const k in SH)delete SH[k];DIRTY.clear()};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+async function boot(){await migLocal();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(me=='__local')return go('main');ui.style.display='block';ui.innerHTML='<div class=wrap><h1 class=logo>BLOCKY</h1><div class=bar><i></i></div></div>';
+FB=await Promise.race([fbReady,new Promise(r=>setTimeout(()=>r(null),10000))]);
+if(!FB){me='';alert('Could not connect to Firebase - online features are unavailable. You can still play offline (Skip).');return go('login')}
+const usr=await FB.authReady;if(me&&usr){await sync();if(DB.u[me]){migCloud(me);return go('main')}}
+me='';delete localStorage.blocky_me;go('login')}
+/* ===== SKINS (64x32 Minecraft-style layout) ===== */
+function defSkin(g){const c=cv(64,32),x=c.getContext('2d'),f=(o,a,b,w,h)=>{x.fillStyle=o;x.fillRect(a,b,w,h)},sh=g?'#d86aa0':'#2a9d8f',hr=g?'#c98a1b':'#4a2f1a';
+f('#e0ac86',0,0,32,16);f(hr,0,0,32,10);if(g){f(hr,8,10,1,6);f(hr,15,10,1,6)}f('#222',9,12,2,1);f('#222',13,12,2,1);f(sh,16,16,24,16);f(sh,40,16,16,5);f('#e0ac86',40,21,16,11);f('#3a3a8c',0,16,16,16);return c.toDataURL()}
+const SL={Hat:[10,5,3,0],Jacket:[10,12,3,11],Pants:[8,12,4,23],Backpack:[6,8,10,13]},img=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+async function paint(c,sk,acc,sc){c.width=16*sc;c.height=35*sc;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.scale(sc,sc);const k=await img(sk),d=(sx,sy,sw,sh,dx,dy)=>x.drawImage(k,sx,sy,sw,sh,dx,dy,sw,sh);
+d(8,8,8,8,4,3);d(20,20,8,12,4,11);d(44,20,4,12,0,11);d(44,20,4,12,12,11);d(4,20,4,12,4,23);d(4,20,4,12,8,23);
+for(const a of acc){const i=await img(a.data);x.drawImage(i,SL[a.slot][2],SL[a.slot][3])}}
+const worn=u=>u.oa.filter(a=>u.worn[a.slot]==a.id);
+function pvs(){const u=me&&U();document.querySelectorAll('canvas[data-me]').forEach(c=>paint(c,u.skin,worn(u),8));document.querySelectorAll('canvas[data-d]').forEach(c=>paint(c,defSkin(c.dataset.d=='girl'),[],5))}
+/* ===== UI ===== */
+const X=(t='main')=>`<button class="b s x" onclick="go('${t}')">← Back</button>`,SC={},hd=t=>`<h2 class=ttl>${t}</h2>`;
+async function go(s,p){const h=await SC[s](p);ui.className='';ui.style.display='block';ui.innerHTML=h;ui.scrollTop=0;pvs()}
+const upd=f=>{const d=L();f(d,d.u[me]);S(d)},opt=(l,c)=>l.map(([v,n])=>`<option value="${v}" ${v==c?'selected':''}>${n}</option>`).join('');
+SC.login=()=>`<div class=wrap><h1 class=logo>BLOCKY</h1><p class=tag>Build. Mine. Explore.</p><div class=panel>${hd('Sign in')}<input id=lu placeholder=Username autocomplete=username><input id=lp type=password placeholder=Password autocomplete=current-password onkeydown="if(event.key=='Enter')signin()"><button class=b onclick="signin()">Sign in</button><button class="b g" onclick="go('signup')">Create an account</button><button class="b g" onclick="skip()">Skip (play offline)</button></div></div>`;
+SC.signup=()=>`<button class="b s x" onclick="go('login')">← Back</button><div class=wrap><h1 class=logo>BLOCKY</h1><div class=panel>${hd('Create account')}<label>Username</label><input id=lu placeholder="Letters, numbers, _" autocomplete=username><label>Password</label><input id=lp type=password placeholder="6+ characters" autocomplete=new-password><label>Pick a skin</label><div class=grid>
+${['boy','girl'].map(k=>`<label class=card><input type=radio name=sk value=${k} ${k=='boy'?'checked':''}><canvas class=pv data-d=${k}></canvas><br>Default ${k}</label>`).join('')}
+<label class=card><input type=radio name=sk value=up><div class=up>⇪</div>Upload PNG<br><input type=file id=lf accept=image/png onchange="document.querySelector('[name=sk][value=up]').checked=true"></label></div><button class=b onclick="signup()">Sign up</button></div></div>`;
+const enter=u=>{me=u;localStorage.blocky_me=u;migCloud(u);go('main')};
+async function signin(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!u||!p)return;if(!FB)return noFB();
+try{await FB.signInWithEmailAndPassword(FB.auth,em(u),p)}catch(e){return alert(e.code=='auth/network-request-failed'?'No connection':'Wrong username or password')}
+await sync();const n=Object.keys(DB.u).find(k=>k.toLowerCase()==u.toLowerCase());if(!n){await FB.signOut(FB.auth);stopSync();return alert('No account data found for that username')}enter(n)}
+async function signup(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!/^\w+$/.test(u)||u.startsWith('__')||!p)return alert('Use letters/numbers/_ for the username (not starting with __) and enter a password');
+if(p.length<6)return alert('Password must be at least 6 characters');if(!FB)return noFB();const sk=document.querySelector('[name=sk]:checked').value;let data;
+if(sk=='up'){const f=$('#lf').files[0];if(!f)return alert('Choose a PNG skin');data=await rd(f)}else data=defSkin(sk=='girl');
+try{await FB.createUserWithEmailAndPassword(FB.auth,em(u),p)}catch(e){return alert(e.code=='auth/email-already-in-use'?'That username is taken':e.code=='auth/network-request-failed'?'No connection':'Sign up failed: '+e.message)}
+await sync();const d=L();d.u[u]={coins:100,skin:data,os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};
+if(sk=='up')d.u[u].os.push({id:id(),name:'Uploaded',data});S(d);await flush();enter(u)}
+const OFF=()=>me=='__local';
+function skip(){me='__local';localStorage.blocky_me=me;const d=L();if(!d.u[me]){d.u[me]={pw:'',coins:0,skin:defSkin(0),os:[{id:'boy',name:'Default boy',data:defSkin(0)},{id:'girl',name:'Default girl',data:defSkin(1)}],oa:[],worn:{},fr:[],ri:[],ro:[],saved:[]};S(d)}go('main')}
+const logout=async()=>{if(me!='__local'&&FB){await flush();stopSync();FB.signOut(FB.auth)}me='';delete localStorage.blocky_me;go('login')};
+SC.main=()=>`${OFF()?'':`<button class="b s top" onclick="go('fr')">👥 Friends</button>`}<div class=wrap><h1 class=logo>BLOCKY</h1><div class=avatar><canvas class=pv data-me></canvas></div><br><span class=pill>${OFF()?'Offline mode':'👤 '+esc(me)}</span>
+<button class=b onclick="go('play')">▶ Play</button>${OFF()?'':`<button class="b g" onclick="T.m='s';go('mk')">🛒 Marketplace</button>`}<button class="b g" onclick="T.k='s';go('sk')">👕 Skins</button><button class="b g" onclick="go('set')">⚙ Settings</button>
+<button class="b s r" onclick="logout()">${OFF()?'Exit offline mode':'Log out'}</button><p class=hint>Your worlds are saved on this device.</p></div>`;
+SC.set=()=>{const s=cfgS(),r=(l,k,mn,mx,v,u='')=>`<div class=set><label>${l}</label><input type=range min=${mn} max=${mx} value=${v} oninput="sv('${k}',this.value);this.nextElementSibling.textContent=this.value+'${u}'"><b>${v}${u}</b></div>`;
+return X()+`<div class=wrap>${hd('Settings')}<div class=panel>`+r('Mouse sensitivity','s',1,10,s.s)+r('Field of view','f',50,100,s.f,'°')+r('Render distance','rd',2,10,s.rd,' chunks')+`<p class=hint>Render distance is how many chunks load around you. Lower it if the game stutters.</p></div></div>`};
+const sv=(k,v)=>localStorage.blocky_s=JSON.stringify({...cfgS(),[k]:+v});
+/* worlds (stored on this device) */
+const ago=t=>{if(!t)return'Never played';const m=(Date.now()-t)/6e4;return m<1?'Just now':m<60?(m|0)+' min ago':m<1440?(m/60|0)+' h ago':(m/1440|0)+' days ago'},
+dd=[['c','Normal cycle'],['d','Always day'],['n','Always night']];
+SC.play=async()=>{const ws=(await WL()).filter(w=>w.o==me).sort((a,b)=>(b.lp||0)-(a.lp||0));
+return X()+`<div class=wrap>${hd('Worlds')}<div class=acts><button class=b onclick="go('cre')">＋ Create new world</button><button class="b g" onclick="impW()">⇪ Import world</button></div>`+
+(ws.map(w=>`<div class=wcard><div class=wi><b>${esc(w.n)}</b><small>${w.fl?'Flat':'Normal'} · ${w.gm=='c'?'Creative':'Survival'} · ${ago(w.lp)}</small></div><div class=wb><button class="b s" onclick="play('${w.id}')">▶ Play</button><button class="b s g" onclick="go('ed','${w.id}')">Edit</button><button class="b s g" onclick="exportW('${w.id}')">⇩ Export</button></div></div>`).join('')||'<p class=hint>No worlds yet. Create one, or import a .blocky file.</p>')+`</div><input type=file id=imf accept=".blocky,.json,application/json" hidden onchange="impF(this)">`};
+SC.cre=()=>X('play')+`<div class=wrap>${hd('Create world')}<div class=panel><label>World name</label><input id=wn placeholder="New world" maxlength=32><label>World type</label><select id=wt>${opt([[0,'Normal (trees, mountains, caves)'],[1,'Flat']])}</select><label>Gamemode</label><select id=wg>${opt([['s','Survival'],['c','Creative']])}</select><label>Daylight</label><select id=wd>${opt(dd)}</select><label>Seed (optional)</label><input id=wsd placeholder="Leave empty for a random world"><button class=b onclick="mk()">Create world</button></div><p class=hint>Worlds are endless and load as you explore.</p></div>`;
+async function mk(){const n=$('#wn').value.trim()||'New world',q=$('#wsd').value.trim();let sd=Math.floor(Math.random()*1e6);if(q!==''){if(/^-?\d+$/.test(q))sd=+q%1e6;else{let h=7;for(const c of q)h=(h*31+c.charCodeAt(0))|0;sd=Math.abs(h)%1e6}}
+await WP({id:id(),o:me,n,fl:+$('#wt').value,gm:$('#wg').value,tm:$('#wd').value,sd,v:2,ed:{},mt:{},ch:{},fu:{},pl:{},lp:0});go('play')}
+SC.ed=async i=>{const w=await WG(i);if(!w)return SC.e404();return X('play')+`<div class=wrap>${hd('Edit world')}<div class=panel><label>World name</label><input id=en value="${esc(w.n)}" maxlength=40><label>Daylight</label><select id=et>${opt(dd,w.tm)}</select><button class=b onclick="ee('${i}')">Save</button><button class="b g" onclick="exportW('${i}')">⇩ Export world</button><button class="b r" onclick="dw('${i}')">Delete world</button></div></div>`};
+const ee=async i=>{const w=await WG(i);w.n=$('#en').value.trim()||w.n;w.tm=$('#et').value;await WP(w);go('play')},dw=async i=>{if(confirm('Delete this world from this device? This cannot be undone.')){await WD(i);go('play')}};
+SC.e404=()=>`<div class=wrap><h1 class=logo>404</h1><p class=tag>World not found</p><button class=b onclick="go('play')">Back to worlds</button></div>`;
+/* export / import world files (.blocky = gzipped JSON) */
+async function exportW(i){const w=G&&G.w.id==i?G.w:await WG(i);if(!w)return;const{pl,...r}=w,txt=JSON.stringify({app:'blocky',ver:2,world:{...r,inv:(pl&&pl[me])||null}});let blob;
+try{blob=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).blob()}catch(e){blob=new Blob([txt],{type:'application/json'})}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(w.n.replace(/[^\w\- ]+/g,'').trim()||'world')+'.blocky';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported "'+w.n+'"')}
+const impW=()=>$('#imf').click();
+async function impF(el){const f=el.files[0];el.value='';if(!f)return;try{const buf=new Uint8Array(await f.arrayBuffer());let txt;
+if(buf[0]==0x1f&&buf[1]==0x8b)txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();else txt=new TextDecoder().decode(buf);
+const o=JSON.parse(txt),d=o&&o.world||o;if(!d||typeof d!='object'||!('sd' in d))throw 0;const w=cleanW(d,me);w.id=id();w.lp=Date.now();w.pl={};if(Array.isArray(d.inv))w.pl[me]=mkInv(d.inv);await WP(w);await go('play');toast('Imported "'+w.n+'"')}
+catch(e){alert('That file is not a valid Blocky world.')}}
+/* friends */
+SC.fr=()=>{const u=U();return X()+`<button class="b s top" onclick="T.a='a';go('fa')">＋ Add friend</button><div class=wrap>${hd('Friends')}`+(u.fr.map(f=>`<div class="row click" onclick="go('fp','${f}')"><b>👤 ${esc(f)}</b><span>›</span></div>`).join('')||'<p class=hint>No friends yet. Tap “Add friend” to send a request.</p>')+'</div>'};
+SC.fp=n=>X('fr')+`<div class=wrap>${hd(esc(n))}<div class=panel><button class="b r" onclick="rf('${n}')">Remove friend</button><button class="b g" onclick="go('fr')">Cancel</button></div></div>`;
+SC.fa=()=>{const u=U();return X('fr')+`<div class=wrap>${hd('Add friends')}<div class=tabs><button class="b s ${T.a=='a'?'on':'g'}" onclick="T.a='a';go('fa')">Add</button><button class="b s ${T.a=='r'?'on':'g'}" onclick="T.a='r';go('fa')">Requests${u.ri.length?' ('+u.ri.length+')':''}</button></div>`+(T.a=='r'?(u.ri.map(n=>`<div class=row><b>👤 ${esc(n)}</b><span><button class="b s" onclick="ar('${n}',1)">Accept</button><button class="b s r" onclick="ar('${n}',0)">Decline</button></span></div>`).join('')||'<p class=hint>No requests</p>'):
+`<div class=panel><label>Search username</label><input id=sq placeholder=Username><button class=b onclick="sr()">Send request</button></div><h3>Pending</h3>`+(u.ro.map(n=>`<div class=row><b>👤 ${esc(n)}</b><small>waiting…</small></div>`).join('')||'<p class=hint>None</p>'))+'</div>'};
+function sr(){const t=$('#sq').value.trim(),d=L(),u=d.u[me];if(!d.u[t]||t==me)return alert('User not found');if(u.fr.includes(t)||u.ro.includes(t))return alert('Already friends or pending');d.u[t].ri.push(me);u.ro.push(t);S(d);go('fa')}
+function ar(n,ok){upd((d,u)=>{u.ri=u.ri.filter(a=>a!=n);d.u[n].ro=d.u[n].ro.filter(a=>a!=me);if(ok){u.fr.push(n);d.u[n].fr.push(me)}});go('fa')}
+const rf=n=>{upd((d,u)=>{u.fr=u.fr.filter(a=>a!=n);d.u[n].fr=d.u[n].fr.filter(a=>a!=me)});go('fr')};
+/* marketplace + skins */
+const owned=(u,m)=>u.os.some(s=>s.id==m.id)||u.oa.some(a=>a.id==m.id),tabs=(k,v,f)=>`<div class=tabs>${[['s','Skins'],['a','Accessories']].map(([c,n])=>`<button class="b s ${v==c?'on':'g'}" onclick="${k}='${c}';go('${f}')">${n}</button>`).join('')}</div>`;
+SC.mk=()=>{const d=L(),u=d.u[me],k=T.m=='s'?'skin':'acc',it=d.m.filter(m=>m.k==k);return X()+`<div class="pill top">🪙 ${u.coins} BlockCoins</div><div class=wrap>${hd('Marketplace')}${tabs('T.m',T.m,'mk')}<div class=grid>`+
+it.map(m=>`<div class=card><img src="${m.data}" style="width:${k=='skin'?128:80}px"><br><b>${esc(m.n)}</b>${m.s?' ('+m.s+')':''}<br><small>by ${esc(m.by)}</small><br><button class="b s ${owned(u,m)?'g':''}" onclick="buy('${m.id}')">${owned(u,m)?'Owned':'🪙 '+m.p}</button></div>`).join('')+'</div>'+(it.length?'':'<p class=hint>Nothing here yet.</p>')+'</div>'};
+function buy(i){const d=L(),u=d.u[me],m=d.m.find(a=>a.id==i);if(owned(u,m))return;if(m.by==me)return alert('This is your own item');if(u.coins<m.p)return alert('Not enough BlockCoins');
+u.coins-=m.p;d.u[m.by].coins+=m.p;m.k=='skin'?u.os.push({id:m.id,name:m.n,data:m.data}):u.oa.push({id:m.id,name:m.n,slot:m.s,w:m.w,h:m.h,data:m.data});S(d);go('mk')}
+SC.sk=()=>{const u=U();let h=X()+`<div class=wrap>${hd('Skins')}<div class=avatar><canvas class=pv data-me></canvas></div>${tabs('T.k',T.k,'sk')}`;
+if(T.k=='s')h+=`<label class="b s g" style="margin:0 0 10px">⇪ Upload skin<input type=file hidden accept=image/png onchange="upS(this)"></label><div class=grid>`+u.os.map(s=>`<div class="card ${u.skin==s.data?'sel':''}" onclick="setS('${s.id}')"><img src="${s.data}" style="width:96px"><br>${esc(s.name)}</div>`).join('')+'</div>';
+else h+='<div class=grid>'+(u.oa.map(a=>`<div class="card ${u.worn[a.slot]==a.id?'sel':''}" onclick="wear('${a.id}')"><img src="${a.data}" style="width:64px"><br>${esc(a.name)} (${a.slot})</div>`).join('')||'<p class=hint>'+(OFF()?'Accessories come from the online Marketplace':'Get accessories from the Marketplace')+'</p>')+'</div>';return h+'</div>'};
+const setS=i=>{upd((d,u)=>u.skin=u.os.find(s=>s.id==i).data);go('sk')},wear=i=>{upd((d,u)=>{const a=u.oa.find(x=>x.id==i);u.worn[a.slot]=u.worn[a.slot]==i?0:i});go('sk')};
+async function upS(e){const f=e.files[0];if(!f)return;const data=await rd(f);upd((d,u)=>{u.os.push({id:id(),name:f.name,data});u.skin=data});go('sk')}
+/* ===== ENGINE ===== */
+const H=48,CK=new Map(),ck=(cx,cz)=>cx*100003+cz,CI=(x,y,z)=>(y*16+z)*16+x,UL=3,gb=(x,y,z)=>{if(y<0||y>=H)return 0;const c=CK.get(ck(x>>4,z>>4));return c?c.b[CI(x&15,y,z&15)]:UL},kk=(x,y,z)=>x+','+y+','+z,NF=new Set([14,15,16]),opq=b=>b&&!NF.has(b),
+solid=(x,y,z)=>{const b=gb(x,y,z);return b&&b!=14&&!(b==15&&(G.w.mt[kk(x,y,z)]&1))};
+const rnd=(a,b,s)=>{let h=(a*374761393+b*668265263+s*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+const vn=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);return rnd(i,j,s)*(1-u)*(1-v)+rnd(i+1,j,s)*u*(1-v)+rnd(i,j+1,s)*(1-u)*v+rnd(i+1,j+1,s)*u*v};
+const C=h=>new THREE.Color(h),NT=36,TX={1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[5,4,5],5:[6,6,6],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10],10:[11,11,11],11:[12,12,12],12:[13,13,13],13:[14,14,14],14:[25,15,15],15:[16,16,16],16:[17,18,18],17:[19,20,19],18:[22,21,22],19:[23,24,7]},
+IN={1:'Grass',2:'Dirt',3:'Stone',4:'Log',5:'Leaves',6:'Planks',7:'Sand',8:'Cobblestone',9:'Coal Ore',10:'Iron Ore',11:'Bedrock',12:'Diamond Ore',13:'Gold Ore',14:'Torch',15:'Door',16:'Bed',17:'Chest',18:'Furnace',19:'Crafting Table',100:'Stick',101:'Coal',102:'Diamond',103:'Iron Ingot',104:'Gold Ingot',110:'Wooden Pickaxe',111:'Stone Pickaxe',112:'Iron Pickaxe',113:'Gold Pickaxe',114:'Diamond Pickaxe'},
+ALL=Object.keys(IN).map(Number).filter(i=>i!=11),MX=i=>i>=110?1:64;
+/* procedural 16x16 textures -> atlas */
+const AT=cv(NT*16,16),ax=AT.getContext('2d'),tn=(t,base,v,fn)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const n=(rnd(x+t*16,y,77)-.5)*v;let c=base.map(q=>Math.max(0,Math.min(255,q+n)));if(fn)c=fn(x,y,c,n)||c;ax.fillStyle='rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';ax.fillRect(t*16+x,y,1,1)}};
+const px=(t,c,x,y)=>{ax.fillStyle=c;ax.fillRect(t*16+x,y,1,1)},ln=(t,c,x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)px(t,c,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n))};
+const DIRT=[107,74,43],GR=[92,174,60],ST=[128,128,128];
+tn(0,GR,44);tn(1,DIRT,34,(x,y,c,n)=>y<3||(y==3&&rnd(x,y,5)<.5)?GR.map(q=>q+n):0);tn(2,DIRT,34,(x,y)=>rnd(x,y,6)<.06?[85,58,32]:0);tn(3,ST,30);
+tn(4,[91,67,38],20,x=>x%4==0?[68,48,26]:0);tn(5,[169,138,85],16,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6.5?[91,67,38]:(d|0)%2?0:[140,110,65]});
+tn(6,[47,122,42],60,(x,y)=>rnd(x,y,8)<.12?[22,70,22]:0);tn(7,[184,144,90],14,(x,y)=>y%4==3?[140,105,62]:0);tn(8,[224,210,154],20);
+tn(9,[106,106,106],30,(x,y)=>y%5==0||(x+(y/5|0)*3)%6==0?[70,70,70]:0);tn(10,ST,30,(x,y)=>rnd(x>>1,y>>1,9)<.2?[28,28,28]:0);tn(11,ST,30,(x,y)=>rnd(x>>1,y>>1,11)<.2?[212,160,130]:0);tn(12,[60,60,60],70);
+tn(13,ST,30,(x,y)=>rnd(x>>1,y>>1,13)<.18?[90,235,230]:0);tn(14,ST,30,(x,y)=>rnd(x>>1,y>>1,14)<.18?[245,210,60]:0);
+tn(15,[120,84,40],18,(x,y)=>y<3?[255,160,40]:0);tn(16,[150,105,60],16,(x,y)=>y%5==0||x==0||x==15?[100,70,38]:(x>10&&x<13&&y>6&&y<9)?[220,200,60]:0);
+tn(17,[190,40,40],14,(x,y)=>y<5?[240,240,240]:0);tn(18,[150,105,60],16,(x,y)=>y<6?[190,40,40]:0);
+tn(19,[139,96,50],14,(x,y)=>x<2||x>13||y<2||y>13?[95,64,30]:0);tn(20,[150,105,55],14,(x,y)=>(x<2||x>13||y<2||y>13)?[95,64,30]:(y==6||y==7)&&x>5&&x<10?[220,220,220]:0);
+tn(21,[110,110,110],24,(x,y)=>x>3&&x<12&&y>7&&y<14?[30,30,30]:(x>3&&x<12&&y>3&&y<6)?[50,50,50]:0);tn(22,[118,118,118],26,(x,y)=>y%5==0||(x+(y/5|0)*3)%6==0?[85,85,85]:0);
+tn(23,[184,144,90],14,(x,y)=>x%5==0||y%5==0?[120,90,50]:0);tn(24,[170,128,76],16,(x,y)=>y<4?[120,86,46]:(x>2&&x<7&&y>6&&y<12)||(x>9&&x<13&&y>5&&y<13)?[95,70,40]:0);tn(25,[255,190,50],30);
+ln(26,'#8a5a2b',3,13,12,4);ln(26,'#6b4620',4,13,13,4);
+for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=(x-8)**2+(y-8)**2,e=Math.abs(x-8)+Math.abs(y-8);if(d<24)px(27,(x+y)%3?'#2a2a2a':'#444',x,y);if(e<7)px(28,e<4?'#b8fff9':'#38d6d0',x,y);if(x>2&&x<13&&y>5&&y<11){px(29,y==6?'#f0f0f0':'#c8c8c8',x,y);px(30,y==6?'#fff3a0':'#f2c230',x,y)}}
+const pk=(t,c)=>{ln(t,'#8a5a2b',4,14,9,5);ln(t,c,3,7,8,2);ln(t,c,8,2,13,7);ln(t,c,3,8,8,3);ln(t,c,8,3,13,8)};pk(31,'#b8905a');pk(32,'#808080');pk(33,'#e6e6e6');pk(34,'#f2c230');pk(35,'#4de8e0');
+{const c=cv(16,16);c.getContext('2d').drawImage(AT,32,0,16,16,0,0,16,16);document.documentElement.style.setProperty('--dirt','url('+c.toDataURL()+')')}
+const TXT=new THREE.CanvasTexture(AT);TXT.magFilter=TXT.minFilter=THREE.NearestFilter;
+const ITT={100:26,101:27,102:28,103:29,104:30,110:31,111:32,112:33,113:34,114:35},ICT=b=>ITT[b]!==undefined?ITT[b]:b==16?17:b==14?15:TX[b][1],IC={};
+Object.keys(IN).forEach(b=>{const c=cv(16,16);c.getContext('2d').drawImage(AT,ICT(b)*16,0,16,16,0,0,16,16);IC[b]=c.toDataURL()});
+const UV=(d,v)=>[[1-v[2],v[1]],[v[2],v[1]],[v[0],v[2]],[v[0],1-v[2]],[v[0],v[1]],[1-v[0],v[1]]][d];
+const FA=[[[1,0,0],.8,[[1,0,1],[1,0,0],[1,1,0],[1,1,1]]],[[-1,0,0],.8,[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[[0,1,0],1,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]],[[0,-1,0],.5,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[[0,0,1],.7,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[[0,0,-1],.7,[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]]];
+/* endless terrain: every chunk is generated from the seed, then the player's saved edits are applied on top */
+const hf=(x,z,s)=>Math.floor(7+vn(x/26,z/26,s)*13+vn(x/9,z/9,s+1)*4);
+function genChunk(w,cx,cz){const sd=w.sd,b=new Uint8Array(16*H*16),X0=cx*16,Z0=cz*16;
+for(let lx=0;lx<16;lx++)for(let lz=0;lz<16;lz++){const x=X0+lx,z=Z0+lz;if(w.fl){for(let y=0;y<9;y++)b[CI(lx,y,lz)]=y<5?3:y<8?2:1;continue}
+const h=hf(x,z,sd);for(let y=0;y<=h;y++){let t=y==h?(h<9?7:1):y>h-4?2:3;if(y>2&&y<h-1&&vn(x*.11+y*.21,z*.11+y*.17,sd+5)>.74)t=0;
+if(t==3){const q=rnd(x*31+y,z*17+y*5,sd+3),q2=rnd(x*13+y*3,z*29+y,sd+6);if(q<.02)t=9;else if(q>.992&&y<14)t=10;else if(q2>.999&&y<10)t=13;else if(q2<.0008&&y<6)t=12}
+if(y==0)t=11;b[CI(lx,y,lz)]=t}}
+if(!w.fl)for(let x=X0-2;x<X0+18;x++)for(let z=Z0-2;z<Z0+18;z++){if(rnd(x,z,sd+9)>=.012)continue;const h=hf(x,z,sd);if(!(h>9&&h<19))continue;const tx=x-X0,tz=z-Z0;
+if(tx>=0&&tx<16&&tz>=0&&tz<16)for(let t=1;t<=4;t++)b[CI(tx,h+t,tz)]=4;
+for(let c=3;c<=6;c++){const r=c<5?2:1;for(let a=-r;a<=r;a++)for(let e=-r;e<=r;e++){const lx=tx+a,lz=tz+e;if(lx>=0&&lx<16&&lz>=0&&lz<16&&!b[CI(lx,h+c,lz)])b[CI(lx,h+c,lz)]=5}}}
+const e=w.ed[cx+','+cz];if(e)for(const k in e){const p=k.split(','),lx=p[0]-X0,y=+p[1],lz=p[2]-Z0,v=e[k];if(lx>=0&&lx<16&&lz>=0&&lz<16&&y>=0&&y<H&&(v===0||TX[v]))b[CI(lx,y,lz)]=v}
+let top=H;while(top>0){let any=0;for(let i=(top-1)*256;i<top*256;i++)if(b[i]){any=1;break}if(any)break;top--}
+return{cx,cz,b,top,m:null,ok:0}}
+const hsc=new THREE.Scene(),hcam=new THREE.PerspectiveCamera(70,1,.05,10);
+const rn=new THREE.WebGLRenderer({canvas:$('#g')}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,.1,200),MAT=new THREE.MeshBasicMaterial({vertexColors:true,map:TXT}),CH={},
+hl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01,1.01,1.01)),new THREE.LineBasicMaterial({color:0}));sc.add(hl);
+const rs=()=>{rn.setSize(innerWidth,innerHeight,false);cam.aspect=hcam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();hcam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
+function bx(b,x,y,z){if(b==14)return[.4375,0,.4375,.5625,.62,.5625];if(b==16)return[0,0,0,1,.56,1];const m=G.w.mt[kk(x,y,z)]||0,o=m&1,a=m>>1&1;return a?(o?[0,0,0,1,1,.19]:[.4,0,0,.6,1,1]):(o?[0,0,0,.19,1,1]:[0,0,.4,1,1,.6])}
+const NB=[[1,0],[-1,0],[0,1],[0,-1]];
+function build(cx,cz){const c=CK.get(ck(cx,cz));if(!c)return;for(const[a,d]of NB)if(!CK.has(ck(cx+a,cz+d)))return;
+if(c.m){sc.remove(c.m);c.m.geometry.dispose();c.m=null}c.ok=1;const P=[],Q=[],I=[],R=[],arr=c.b,X0=cx*16,Z0=cz*16,
+g=(x,y,z)=>{const lx=x-X0,lz=z-Z0;return lx>=0&&lx<16&&lz>=0&&lz<16&&y>=0&&y<H?arr[CI(lx,y,lz)]:gb(x,y,z)};
+for(let y=0;y<c.top;y++)for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const b=arr[CI(lx,y,lz)];if(!b)continue;const x=X0+lx,z=Z0+lz,nf=NF.has(b),q=nf?bx(b,x,y,z):0;
+FA.forEach((f,d)=>{if(!nf&&opq(g(x+f[0][0],y+f[0][1],z+f[0][2])))return;const t=TX[b][d==2?0:d==3?2:1],s=f[1]*(.95+rnd(x*3+d,y*7+z,1)*.1),n=P.length/3;
+f[2].forEach(v=>{const X1=nf?q[0]+v[0]*(q[3]-q[0]):v[0],Y1=nf?q[1]+v[1]*(q[4]-q[1]):v[1],Z1=nf?q[2]+v[2]*(q[5]-q[2]):v[2];P.push(x+X1,y+Y1,z+Z1);Q.push(s,s,s);const u=UV(d,v);R.push((t+.001+u[0]*.998)/NT,u[1])});I.push(n,n+1,n+2,n,n+2,n+3)})}
+if(!P.length)return;const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(Q,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(R,2));g2.setIndex(I);const m=new THREE.Mesh(g2,MAT);sc.add(m);c.m=m}
+const rb=(x,z)=>{const cx=x>>4,cz=z>>4,lx=x&15,lz=z&15;build(cx,cz);if(!lx)build(cx-1,cz);if(lx==15)build(cx+1,cz);if(!lz)build(cx,cz-1);if(lz==15)build(cx,cz+1)};
+/* chunk streaming: generate/mesh a couple of chunks per frame around the player, unload far ones */
+const ORD=[];for(let a=-12;a<=12;a++)for(let c=-12;c<=12;c++)ORD.push([a,c,a*a+c*c]);ORD.sort((p,q)=>p[2]-q[2]);
+function ensure(cx,cz){const k=ck(cx,cz);let c=CK.get(k);if(!c){c=genChunk(G.w,cx,cz);CK.set(k,c)}return c}
+function chunkTick(){const R=cfgS().rd,pcx=Math.floor(G.x)>>4,pcz=Math.floor(G.z)>>4,t0=performance.now();let n=0;
+for(const o of ORD){if(o[2]>(R+1)*(R+1))break;if(!CK.has(ck(pcx+o[0],pcz+o[1]))){ensure(pcx+o[0],pcz+o[1]);if(++n>=2||performance.now()-t0>5)break}}
+n=0;for(const o of ORD){if(o[2]>R*R)break;const c=CK.get(ck(pcx+o[0],pcz+o[1]));if(c&&!c.ok){build(c.cx,c.cz);if(c.ok&&(++n>=3||performance.now()-t0>9))break}}
+if((G.uf=(G.uf||0)+1)%30==0)for(const[k,c]of CK)if((c.cx-pcx)**2+(c.cz-pcz)**2>(R+3)**2){if(c.m){sc.remove(c.m);c.m.geometry.dispose()}CK.delete(k)}}
+let SVT=0;
+function svw(now){if(!G)return;const w=G.w;w.lp=Date.now();const put=()=>WP(w).catch(()=>toast('Could not save world (storage full?)'));if(now){clearTimeout(SVT);SVT=0;return put()}if(!SVT)SVT=setTimeout(()=>{SVT=0;put()},2000)}
+function setB(x,y,z,t){if(y<0||y>=H)return;const cx=x>>4,cz=z>>4,c=CK.get(ck(cx,cz));if(!c)return;c.b[CI(x&15,y,z&15)]=t;if(t&&y>=c.top)c.top=y+1;const e=G.w.ed[cx+','+cz]||(G.w.ed[cx+','+cz]={});e[kk(x,y,z)]=t;rb(x,z);svw()}
+const toast=m=>{const e=$('#tt');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
+/* ===== PLAYER MODEL (third person) + FIRST-PERSON HAND ===== */
+const PS=1.8/32,PMAT=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.5}),HMAT=new THREE.MeshBasicMaterial({map:TXT,vertexColors:true,transparent:true,alphaTest:.1}),SMAT=new THREE.MeshBasicMaterial({map:TXT,transparent:true,alphaTest:.1,side:THREE.DoubleSide}),
+VN=['First person','Third person (back)','Third person (front)'],cycleView=()=>{G.view=(G.view+1)%3;toast(VN[G.view])};
+let PM=null,HAND=null,HI=null,HK=-1;
+/* box with Minecraft 64x32 skin UVs; w,h,d in skin pixels, sc = blocks per pixel, pv=1 puts the pivot at the top */
+function limb(w,h,d,u,v,sc,pv){const hx=w/2*sc,hy=h/2*sc,hz=d/2*sc,F=[
+[[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,-hz],[hx,-hy,-hz],[u+d,v+d,w,h]],[[-hx,hy,hz],[hx,hy,hz],[hx,-hy,hz],[-hx,-hy,hz],[u+2*d+w,v+d,w,h]],
+[[hx,hy,hz],[hx,hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[u,v+d,d,h]],[[-hx,hy,-hz],[-hx,hy,hz],[-hx,-hy,hz],[-hx,-hy,-hz],[u+d+w,v+d,d,h]],
+[[hx,hy,hz],[-hx,hy,hz],[-hx,hy,-hz],[hx,hy,-hz],[u+d,v,w,d]],[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[u+d+w,v,w,d]]],P=[],T=[],I=[];
+F.forEach((f,i)=>{const n=i*4,[x,y,tw,th]=f[4];for(let k=0;k<4;k++)P.push(f[k][0],f[k][1]-(pv?hy:0),f[k][2]);[[x,y],[x+tw,y],[x+tw,y+th],[x,y+th]].forEach(([a,b])=>T.push(a/64,1-b/32));I.push(n,n+3,n+2,n,n+2,n+1)});
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.setIndex(I);return g}
+const ld=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>img(defSkin(0)).then(r);i.src=s});
+async function buildPlayer(){const i=await ld(U().skin),c=cv(64,32),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(i,0,0,i.width,Math.min(i.height,i.width/2),0,0,64,32);
+if(PMAT.map)PMAT.map.dispose();const tx=new THREE.CanvasTexture(c);tx.magFilter=tx.minFilter=THREE.NearestFilter;PMAT.map=tx;PMAT.needsUpdate=true;
+if(PM)sc.remove(PM);if(HAND)hsc.remove(HAND);if(HI){hsc.remove(HI);HI=null}HK=-1;
+const pt=(w,h,d,u,v,pv)=>new THREE.Mesh(limb(w,h,d,u,v,PS,pv),PMAT),head=pt(8,8,8,0,0,0),body=pt(8,12,4,16,16,0),aR=pt(4,12,4,40,16,1),aL=pt(4,12,4,40,16,1),lR=pt(4,12,4,0,16,1),lL=pt(4,12,4,0,16,1);
+head.geometry.translate(0,4*PS,0);head.position.y=24*PS;body.position.y=18*PS;aR.position.set(6*PS,24*PS,0);aL.position.set(-6*PS,24*PS,0);lR.position.set(2*PS,12*PS,0);lL.position.set(-2*PS,12*PS,0);
+PM=new THREE.Group();PM.add(head,body,aR,aL,lR,lL);PM.userData={head,aR,aL,lR,lL};PM.visible=false;sc.add(PM);
+HAND=new THREE.Group();HAND.add(new THREE.Mesh(limb(4,12,4,40,16,.075,1),PMAT));hsc.add(HAND)}
+/* the item/block held in the hand */
+function itemMesh(b){if(!b)return null;let m;
+if(b>=100||b==14){const t=ICT(b),g=new THREE.PlaneGeometry(1,1),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setXY(i,(t+.001+uv.getX(i)*.998)/NT,uv.getY(i));m=new THREE.Mesh(g,SMAT);m.scale.setScalar(.7);m.userData.sp=1}
+else{const P=[],Q=[],R=[],I=[];FA.forEach((f,d)=>{const t=TX[b][d==2?0:d==3?2:1],s=f[1],n=P.length/3;f[2].forEach(v=>{P.push(v[0]-.5,v[1]-.5,v[2]-.5);Q.push(s,s,s);const u=UV(d,v);R.push((t+.001+u[0]*.998)/NT,u[1])});I.push(n,n+1,n+2,n,n+2,n+3)});
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R,2));g.setIndex(I);m=new THREE.Mesh(g,HMAT);m.scale.setScalar(.42)}
+hsc.add(m);return m}
+function updHand(){const s=G.inv[G.sel],k=s?s.i:0;if(k!=HK){HK=k;if(HI){hsc.remove(HI);HI.geometry.dispose()}HI=itemMesh(k)}
+const mv=Math.min(1,Math.hypot(G.vx,G.vz)/5),b=Math.abs(Math.sin(G.wt))*.035*mv,a=G.sa>=0?Math.sin(G.sa*Math.PI):0;
+HAND.position.set(.6-a*.08,-.38+b-a*.1,-.45-a*.12);HAND.rotation.set(1.15-a*.9,.35,-.1);
+if(HI){HI.position.set(.36-a*.06,-.46+b-a*.18,-1.02-a*.12);HI.rotation.set(HI.userData.sp?0:.35,HI.userData.sp?0:.7,HI.userData.sp?-.6:0)}}
+function stepAnim(dt){if(!PM)return;const idle=G.pause||G.ui,sp=idle?0:Math.hypot(G.vx,G.vz),mv=Math.min(1,sp/5);G.wt+=dt*sp*1.7;
+if(G.mining&&!idle||G.sa>=0){G.sa=G.sa<0?0:G.sa+dt*3.5;if(G.sa>=1)G.sa=G.mining&&!idle?0:-1}
+const sw=Math.sin(G.wt)*.9*mv,a=G.sa>=0?Math.sin(G.sa*Math.PI):0,p=PM.userData;PM.position.set(G.x,G.y,G.z);PM.rotation.y=G.yaw;p.head.rotation.x=G.pitch;
+p.lR.rotation.x=sw;p.lL.rotation.x=-sw;p.aL.rotation.x=sw;p.aR.rotation.x=-sw+a*1.7;PM.visible=G.view>0}
+/* camera: 0 = first person, 1 = behind the player, 2 = in front of the player (same cycle as F5 in Minecraft) */
+function camDist(ex,ey,ez,dx,dy,dz,max){for(let t=.3;t<max;t+=.1)if(solid(Math.floor(ex+dx*t),Math.floor(ey+dy*t),Math.floor(ez+dz*t)))return Math.max(.3,t-.25);return max}
+function camSet(){const ey=G.y+1.62,cp=Math.cos(G.pitch),dx=-Math.sin(G.yaw)*cp,dy=Math.sin(G.pitch),dz=-Math.cos(G.yaw)*cp;
+if(!G.view){cam.position.set(G.x,ey,G.z);cam.rotation.set(G.pitch,G.yaw,0,'YXZ');return}
+const k=G.view==1?-1:1,t=camDist(G.x,ey,G.z,dx*k,dy*k,dz*k,4);cam.position.set(G.x+dx*k*t,ey+dy*k*t,G.z+dz*k*t);
+if(G.view==1)cam.rotation.set(G.pitch,G.yaw,0,'YXZ');else cam.rotation.set(-G.pitch,G.yaw+Math.PI,0,'YXZ')}
+function drawAll(){rn.autoClear=true;rn.render(sc,cam);if(!G.view&&HAND&&!G.ui){updHand();rn.autoClear=false;rn.clearDepth();rn.render(hsc,hcam);rn.autoClear=true}}
+/* ===== INVENTORY / CRAFTING / MINING ===== */
+function give(it,c){let r=c;for(const s of G.inv)if(s&&s.i==it&&s.c<MX(it)){const a=Math.min(r,MX(it)-s.c);s.c+=a;r-=a;if(!r)return 0}
+for(let j=0;j<36&&r;j++)if(!G.inv[j]){const a=Math.min(r,MX(it));G.inv[j]={i:it,c:a};r-=a}return r}
+const RC=[[['L'],{L:4},[6,4]],[['P','P'],{P:6},[100,4]],[['PP','PP'],{P:6},[19,1]],[['C','S'],{C:101,S:100},[14,4]],[['PPP','P.P','PPP'],{P:6},[17,1]],[['CCC','C.C','CCC'],{C:8},[18,1]],[['PP','PP','PP'],{P:6},[15,3]],[['LLL','PPP'],{L:5,P:6},[16,1]],
+[['PPP','.S.','.S.'],{P:6,S:100},[110,1]],[['CCC','.S.','.S.'],{C:8,S:100},[111,1]],[['III','.S.','.S.'],{I:103,S:100},[112,1]],[['GGG','.S.','.S.'],{G:104,S:100},[113,1]],[['DDD','.S.','.S.'],{D:102,S:100},[114,1]]];
+function craft(){const n=G.cg.length==9?3:2,g=G.cg.map(s=>s?s.i:0);let r0=n,r1=-1,c0=n,c1=-1;g.forEach((v,j)=>{if(v){const r=j/n|0,c=j%n;r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}});if(r1<0)return null;
+for(const[p,k,o]of RC){if(p.length!=r1-r0+1||p[0].length!=c1-c0+1)continue;let ok=1;for(let r=0;r<p.length&&ok;r++)for(let c=0;c<p[0].length;c++){const ch=p[r][c],v=g[(r+r0)*n+c+c0];if((ch=='.'?0:k[ch])!=v){ok=0;break}}if(ok)return{i:o[0],c:o[1]}}return null}
+const SM={10:103,13:104,8:3},FU={101:80,4:15,6:15,100:5};
+function tickF(f,dt){const[a,fu,o]=f.s,r=a&&SM[a.i],can=r&&(!o||o.i==r&&o.c<64);
+if(f.bt<=0&&can&&fu&&FU[fu.i]){f.bt=f.mb=FU[fu.i];if(--fu.c<=0)f.s[1]=null}
+if(f.bt>0){f.bt-=dt;if(can){f.ct+=dt;if(f.ct>=10){f.ct=0;if(--a.c<=0)f.s[0]=null;f.s[2]=o?(o.c++,o):{i:r,c:1}}}else f.ct=0}else f.ct=0}
+const HD={1:.5,2:.4,3:1.5,4:1.2,5:.15,6:1.2,7:.4,8:2,9:3,10:3,12:3,13:3,14:.05,15:1,16:.4,17:1.5,18:3.5,19:1.5},PK=new Set([3,8,9,10,12,13,18]),RQ={3:1,8:1,9:1,10:2,12:3,13:3,18:1},TL={110:1,111:2,112:3,113:1,114:4},SP={110:2,111:3.5,112:5.5,113:10,114:8};
+const bt=b=>{if(b==11)return Infinity;if(G.w.gm=='c')return 0;const s=G.inv[G.sel],tier=s&&TL[s.i]||0,sp=s&&SP[s.i]||1;return HD[b]/(PK.has(b)&&tier?sp:1)};
+function mine(x,y,z){const b=gb(x,y,z),k=kk(x,y,z),cr=G.w.gm=='c',s=G.inv[G.sel],tier=s&&TL[s.i]||0;
+if(!cr){let d=null;if(!(PK.has(b)&&tier<RQ[b]))d=b==1?[2,1]:b==3?[8,1]:b==5?(Math.random()<.2?[100,1]:null):b==9?[101,1]:b==12?[102,1]:[b,1];if(d)give(d[0],d[1]);
+const c=G.w.ch[k];if(c)c.forEach(t=>t&&give(t.i,t.c));const f=G.w.fu[k];if(f)f.s.forEach(t=>t&&give(t.i,t.c))}
+delete G.w.ch[k];delete G.w.fu[k];if(b==15){const o=gb(x,y+1,z)==15?y+1:y-1;delete G.w.mt[kk(x,o,z)];setB(x,o,z,0)}delete G.w.mt[k];setB(x,y,z,0);hud()}
+function place(r){const s=G.inv[G.sel];if(!s||s.i>=100||!r.p)return;const[x,y,z]=r.p,b=s.i;if(gb(x,y,z))return;
+if(b==15){if(y+1>=H||gb(x,y+1,z))return;G.w.mt[kk(x,y,z)]=G.w.mt[kk(x,y+1,z)]=Math.abs(Math.sin(G.yaw))>Math.abs(Math.cos(G.yaw))?2:0;setB(x,y,z,15);setB(x,y+1,z,15);if(hit()){setB(x,y,z,0);setB(x,y+1,z,0);return}}
+else{setB(x,y,z,b);if(hit()){setB(x,y,z,0);return}}
+if(G.w.gm!='c'&&!--s.c)G.inv[G.sel]=null;hud()}
+function use(r){const b=gb(r.x,r.y,r.z),k=kk(r.x,r.y,r.z);
+if(b==17||b==18||b==19){openUI(b==17?'chest':b==18?'furnace':'table',k);return 1}
+if(b==15){const m=(G.w.mt[k]||0)^1,o=gb(r.x,r.y+1,r.z)==15?r.y+1:r.y-1;G.w.mt[k]=m;G.w.mt[kk(r.x,o,r.z)]=m;rb(r.x,r.z);svw();return 1}
+if(b==16){if(G.w.tm=='c')G.t=Math.ceil(G.t);G.sp=G.w.sp=[r.x+.5,r.y+1,r.z+.5];toast('Spawn point set'+(G.w.tm=='c'?' - morning':''));svw();return 1}}
+function act(btn){if(btn!=2)return;if(G.sa<0)G.sa=0;const r=ray();if(!r)return;if(use(r))return;place(r)}
+/* inventory screen */
+const slot=(g,i,s)=>`<div class=sl data-g="${g}" data-i="${i}" title="${s?IN[s.i]:''}">${s?`<img src="${IC[s.i]}">${s.c>1?`<b>${s.c}</b>`:''}`:''}</div>`;
+function openUI(t,key){G.ui=t;G.uk=key;G.cur=null;G.cg=new Array(t=='table'?9:4).fill(null);document.exitPointerLock();G.mining=0;$('#iv').style.display='block';$('#mc').style.display='none';
+if(t=='chest'&&!G.w.ch[key])G.w.ch[key]=new Array(27).fill(null);if(t=='furnace'&&!G.w.fu[key])G.w.fu[key]={s:[null,null,null],bt:0,mb:1,ct:0};ren();if(t=='furnace')G.ri=setInterval(ren,300)}
+function closeUI(){if(!G||!G.ui)return;clearInterval(G.ri);G.cg.forEach(s=>s&&give(s.i,s.c));if(G.cur)give(G.cur.i,G.cur.c);G.cur=null;G.ui=0;$('#iv').style.display='none';hud();svw();lock();$('#mc').style.display=TOUCH?'block':'none'}
+function ren(){const t=G.ui,cr=G.w.gm=='c';let h=`<button class="b s x" onclick="closeUI()">X</button><div class=pn>`;
+if(t=='chest')h+=`<h3>Chest</h3><div class=gr style="--c:9">${G.w.ch[G.uk].map((s,i)=>slot('h',i,s)).join('')}</div>`;
+else if(t=='furnace'){const f=G.w.fu[G.uk];h+=`<h3>Furnace</h3><div class=cr2>${slot('f',0,f.s[0])}<span>🔥 ${f.bt>0?Math.ceil(f.bt)+'s':'-'}</span>${slot('f',1,f.s[1])}<span>→ ${Math.floor(f.ct*10)}%</span>${slot('f',2,f.s[2])}</div><small>Left: item to smelt · right: fuel (coal, planks, logs, sticks)</small>`}
+else if(cr)h+=`<h3>Creative items</h3><div class=gr style="--c:9;max-height:30vh;overflow:auto">${ALL.map((id,i)=>slot('k',i,{i:id,c:1})).join('')}</div>`;
+else{const n=t=='table'?3:2;h+=`<h3>${t=='table'?'Crafting table':'Crafting'}</h3><div class=cr2><div class=gr style="--c:${n}">${G.cg.map((s,i)=>slot('c',i,s)).join('')}</div><span>→</span>${slot('o',0,craft())}</div>`}
+h+=`<h3>Inventory</h3><div class=gr style="--c:9">${G.inv.slice(9).map((s,i)=>slot('i',i+9,s)).join('')}</div><div class=gr style="--c:9;margin-top:8px">${G.inv.slice(0,9).map((s,i)=>slot('i',i,s)).join('')}</div>
+<p>Holding: ${G.cur?`${IN[G.cur.i]} x${G.cur.c}`:'nothing'}</p><button class="b s" onclick="T.r=!T.r;ren()">${T.r?'Tap: place 1':'Tap: move all'}</button></div>`;$('#iv').innerHTML=h}
+function uc(g,i,rt){if(g=='o'){const r=craft();if(r&&!(G.cur&&(G.cur.i!=r.i||G.cur.c+r.c>MX(r.i)))){G.cur?G.cur.c+=r.c:G.cur={i:r.i,c:r.c};G.cg=G.cg.map(s=>s&&s.c>1?(s.c--,s):null)}return ren()}
+if(g=='k'){const id=ALL[i];G.cur=rt?{i:id,c:1}:{i:id,c:MX(id)};return ren()}
+const ar=g=='i'?G.inv:g=='c'?G.cg:g=='h'?G.w.ch[G.uk]:G.w.fu[G.uk].s,s=ar[i],c=G.cur;
+if(g=='f'&&i==2){if(s){if(!c){G.cur=s;ar[i]=null}else if(c.i==s.i&&c.c+s.c<=MX(c.i)){c.c+=s.c;ar[i]=null}}return ren()}
+if(!rt){if(!c){G.cur=s;ar[i]=null}else if(!s){ar[i]=c;G.cur=null}else if(s.i==c.i&&MX(s.i)>1){const a=Math.min(c.c,MX(s.i)-s.c);s.c+=a;c.c-=a;if(!c.c)G.cur=null}else{ar[i]=c;G.cur=s}}
+else{if(!c){if(s){const h=Math.ceil(s.c/2);G.cur={i:s.i,c:h};s.c-=h;if(!s.c)ar[i]=null}}else if(!s){ar[i]={i:c.i,c:1};if(!--c.c)G.cur=null}else if(s.i==c.i&&s.c<MX(s.i)){s.c++;if(!--c.c)G.cur=null}else{ar[i]=c;G.cur=s}}
+ren()}
+$('#iv').addEventListener('mousedown',e=>{const el=e.target.closest('.sl');if(!el||!G)return;e.preventDefault();uc(el.dataset.g,+el.dataset.i,e.button==2||!!T.r)});$('#iv').addEventListener('contextmenu',e=>e.preventDefault());
+/* ===== WORLD LIFECYCLE (worlds are stored on this device) ===== */
+async function play(i){if(G)return;const w=await WG(i);if(!w)return go('e404');startW(w)}
+async function startW(w){ui.className='';ui.style.display='block';ui.innerHTML='<div class=wrap><h1 class=logo>BLOCKY</h1><p class=tag>Generating world...</p><div class=bar><i></i></div></div>';await new Promise(r=>setTimeout(r,40));
+['ed','mt','ch','fu','pl'].forEach(k=>w[k]=w[k]||{});CK.clear();
+G={w,x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,inv:w.pl[me]||(w.pl[me]=new Array(36).fill(null)),sel:0,t:0,og:0,pause:0,ui:0,keys:{},mining:0,bp:0,bk:'',jx:0,jy:0,view:0,wt:0,sa:-1};await buildPlayer();
+const px=w.sp?w.sp[0]:(w.sx||0)+.5,pz=w.sp?w.sp[2]:(w.sz||0)+.5,pcx=Math.floor(px)>>4,pcz=Math.floor(pz)>>4;
+for(const o of ORD){if(o[2]>9)break;ensure(pcx+o[0],pcz+o[1])}for(const o of ORD){if(o[2]>4)break;build(pcx+o[0],pcz+o[1])}
+const sx=Math.floor(px),sz=Math.floor(pz);let y=H-1;while(y>0&&(!gb(sx,y,sz)||gb(sx,y,sz)==4||gb(sx,y,sz)==5))y--;
+G.sp=w.sp||[px,y+1,pz];[G.x,G.y,G.z]=G.sp;if(w.gm=='c'&&G.inv.every(s=>!s))[1,2,3,4,6,8,7,5,14].forEach(i=>give(i,64));
+ui.style.display='none';$('#hud').style.display='flex';$('#cr').style.display='block';hud();lock();$('#mc').style.display=TOUCH?'block':'none';last=performance.now();requestAnimationFrame(loop)}
+function stopW(){if(!G)return;closeUI();svw(1);for(const[k,c]of CK)if(c.m){sc.remove(c.m);c.m.geometry.dispose()}CK.clear();document.exitPointerLock();G=null;$('#hud').style.display='none';$('#cr').style.display='none';$('#mc').style.display='none';$('#pb').style.width=0}
+addEventListener('pagehide',()=>{if(G)svw(1)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)svw(1)});
+function hud(){$('#hud').innerHTML=G.inv.slice(0,9).map((s,i)=>`<div class="hs ${i==G.sel?'a':''}" onclick="G.sel=${i};hud()" title="${s?IN[s.i]:''}" style="${s?`background:url(${IC[s.i]}) center/cover`:''}">${s&&s.c>1&&G.w.gm!='c'?s.c:''}<br>${i+1}</div>`).join('');$('#bd').style.display=G.w.gm=='c'?'flex':'none'}
+const hit=()=>{for(let x=Math.floor(G.x-.3);x<=Math.floor(G.x+.3);x++)for(let y=Math.floor(G.y);y<=Math.floor(G.y+1.79);y++)for(let z=Math.floor(G.z-.3);z<=Math.floor(G.z+.3);z++)if(solid(x,y,z))return 1};
+function ray(){const dx=-Math.sin(G.yaw)*Math.cos(G.pitch),dy=Math.sin(G.pitch),dz=-Math.cos(G.yaw)*Math.cos(G.pitch),ey=G.y+1.62;let p;for(let t=0;t<6;t+=.04){const x=Math.floor(G.x+dx*t),y=Math.floor(ey+dy*t),z=Math.floor(G.z+dz*t);if(gb(x,y,z))return{x,y,z,p};p=[x,y,z]}}
+function loop(now){if(!G)return;requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;const w=G.w,k=G.keys;for(const f in w.fu)tickF(w.fu[f],dt);chunkTick();stepAnim(dt);
+if(!G.pause&&!G.ui){G.t+=dt/300;const cl=v=>Math.max(-1,Math.min(1,v)),fx=cl((k.KeyW?1:0)-(k.KeyS?1:0)-(G.jy||0)),fz=cl((k.KeyD?1:0)-(k.KeyA?1:0)+(G.jx||0)),sp=w.gm=='c'?9:5.2,sn=Math.sin(G.yaw),cs=Math.cos(G.yaw);G.vx=(-sn*fx+cs*fz)*sp;G.vz=(-cs*fx-sn*fz)*sp;
+if(w.gm=='c')G.vy=((k.Space?1:0)-(k.ShiftLeft?1:0))*8;else{G.vy=Math.max(-18,G.vy-25*dt);if(k.Space&&G.og)G.vy=8.5}
+G.og=0;for(const[a,v]of[['x',G.vx],['y',G.vy],['z',G.vz]]){const d=v*dt;G[a]+=d;if(hit()){G[a]-=d;if(a=='y'){if(G.vy<0)G.og=1;G.vy=0}}}
+if(G.y<-20){[G.x,G.y,G.z]=G.sp;G.vy=0}
+const r=G.mining?ray():0;if(r){const key=kk(r.x,r.y,r.z);if(G.bk!=key){G.bk=key;G.bp=0}G.bp+=dt;const need=bt(gb(r.x,r.y,r.z));if(G.bp>=need){mine(r.x,r.y,r.z);G.bp=-.12}$('#pb').style.width=Math.max(0,Math.min(1,G.bp/need))*40+'px'}else{G.bk='';G.bp=0;$('#pb').style.width=0}}
+const lt=w.tm=='d'?1:w.tm=='n'?.2:.2+.8*Math.min(1,(Math.cos(G.t*6.2832)*.5+.5)*1.6),col=new THREE.Color().lerpColors(C('#050510'),C('#87ceeb'),(lt-.2)/.8);MAT.color.setScalar(lt);{const k=.45+.55*lt;PMAT.color.setScalar(k);HMAT.color.setScalar(k);SMAT.color.setScalar(k)}sc.background=col;sc.fog=new THREE.Fog(col,cfgS().rd*8,cfgS().rd*16-6);
+cam.fov=cfgS().f;cam.updateProjectionMatrix();camSet();const r=ray();hl.visible=!!r;if(r)hl.position.set(r.x+.5,r.y+.5,r.z+.5);drawAll()}
+/* input */
+addEventListener('mousemove',e=>{if(G&&!G.pause&&!G.ui&&document.pointerLockElement){const s=cfgS().s*.0004;G.yaw-=e.movementX*s;G.pitch=Math.max(-1.55,Math.min(1.55,G.pitch-e.movementY*s))}});
+addEventListener('mousedown',e=>{if(!G||G.pause||G.ui)return;if(!document.pointerLockElement)return lock();if(e.button==0)G.mining=1;else act(e.button)});addEventListener('mouseup',e=>{if(G&&e.button==0)G.mining=0});
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('wheel',e=>{if(G&&!G.pause&&!G.ui){G.sel=(G.sel+(e.deltaY>0?1:8))%9;hud()}});
+addEventListener('keydown',e=>{if(!G)return;if(G.ui){if(['KeyE','Escape','Backquote'].includes(e.code))closeUI();return}
+if(e.code=='Backquote')return G.pause?resume():(document.exitPointerLock(),pauseMenu());if(e.code=='KeyC'&&!G.pause){if(!e.repeat)cycleView();return}if(e.code=='KeyE'&&!G.pause)return openUI('inv');G.keys[e.code]=1;if(/^Digit[1-9]$/.test(e.code)){G.sel=e.code[5]-1;hud()}});addEventListener('keyup',e=>{if(G)G.keys[e.code]=0});
+document.addEventListener('pointerlockchange',()=>{if(G&&!G.pause&&!G.ui&&!document.pointerLockElement)pauseMenu()});
+function pauseMenu(){if(!G)return;G.pause=1;G.keys={};G.mining=0;G.jx=G.jy=0;$('#mc').style.display='none';ui.className='o';ui.style.display='block';
+ui.innerHTML=`<div class=wrap>${hd('Game paused')}<div class=panel><button class=b onclick="resume()">▶ Resume</button><button class="b g" onclick="gs()">Game settings</button><button class="b g" onclick="exportW('${G.w.id}')">⇩ Export world</button><button class="b r" onclick="quit()">Save and quit</button></div></div>`}
+function resume(){ui.style.display='none';G.pause=0;hud();lock();$('#mc').style.display=TOUCH?'block':'none'}
+const quit=()=>{stopW();go('play')};
+function gs(){const s=cfgS();ui.innerHTML=`<button class="b s x" onclick="pauseMenu()">← Back</button><div class=wrap>${hd('Game settings')}<div class=panel><label>Gamemode</label><select onchange="cf('gm',this.value)">${opt([['s','Survival'],['c','Creative']],G.w.gm)}</select><label>Daylight</label><select onchange="cf('tm',this.value)">${opt(dd,G.w.tm)}</select><div class=set><label>Render distance</label><input type=range min=2 max=10 value=${s.rd} oninput="sv('rd',this.value);this.nextElementSibling.textContent=this.value+' chunks'"><b>${s.rd} chunks</b></div></div></div>`}
+function cf(k,v){G.w[k]=v;svw();G.vy=0}
+/* ===== MOBILE CONTROLS ===== */
+const TOUCH=matchMedia('(pointer:coarse)').matches,lock=()=>TOUCH||rn.domElement.requestPointerLock();if(TOUCH)document.body.classList.add('t');
+const tb=(i,dn,up)=>{const e=$('#'+i);e.addEventListener('touchstart',v=>{v.preventDefault();if(G&&!G.pause&&!G.ui)dn()},{passive:false});['touchend','touchcancel'].forEach(n=>e.addEventListener(n,v=>{v.preventDefault();up&&up()}))};
+tb('bj',()=>G.keys.Space=1,()=>G&&(G.keys.Space=0));tb('bd',()=>G.keys.ShiftLeft=1,()=>G&&(G.keys.ShiftLeft=0));tb('bp',()=>act(2));tb('bm',()=>pauseMenu());tb('bi',()=>openUI('inv'));tb('bv',cycleView);tb('bb',()=>G.mining=1,()=>G&&(G.mining=0));
+const js=$('#js'),kn=$('#kn');let jt=null,lt=null,lx=0,ly=0;
+const jm=t=>{const r=js.getBoundingClientRect();let dx=t.clientX-r.left-65,dy=t.clientY-r.top-65;const m=Math.hypot(dx,dy),R=55;if(m>R){dx*=R/m;dy*=R/m}kn.style.left=45+dx+'px';kn.style.top=45+dy+'px';if(G){G.jx=dx/R;G.jy=dy/R}};
+js.addEventListener('touchstart',e=>{e.preventDefault();jt=e.changedTouches[0].identifier;jm(e.changedTouches[0])},{passive:false});
+js.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier==jt)jm(t)},{passive:false});
+['touchend','touchcancel'].forEach(n=>js.addEventListener(n,e=>{e.preventDefault();kn.style.left=kn.style.top='45px';if(G)G.jx=G.jy=0}));
+$('#lk').addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];lt=t.identifier;lx=t.clientX;ly=t.clientY},{passive:false});
+$('#lk').addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier==lt&&G&&!G.pause&&!G.ui){const k=cfgS().s*.0007;G.yaw-=(t.clientX-lx)*k;G.pitch=Math.max(-1.55,Math.min(1.55,G.pitch-(t.clientY-ly)*k));lx=t.clientX;ly=t.clientY}},{passive:false});
+boot();
+</script>
+<script type="module">
+(async()=>{try{
+const V='https://www.gstatic.com/firebasejs/10.14.1/',[{initializeApp},{getAnalytics,isSupported},A,F]=await Promise.all(['app','analytics','auth','firestore'].map(n=>import(V+'firebase-'+n+'.js')));
+const firebaseConfig={
+  apiKey:"AIzaSyAZSVGgc8uWtSVuoIIhj_PoleUSrTycdEE",
+  authDomain:"blocky-sg.firebaseapp.com",
+  projectId:"blocky-sg",
+  storageBucket:"blocky-sg.firebasestorage.app",
+  messagingSenderId:"745763524179",
+  appId:"1:745763524179:web:67a9d9857da9715c3fc0a6",
+  measurementId:"G-NHTVX4JG0C"
+};
+const app=initializeApp(firebaseConfig);
+isSupported().then(ok=>{if(ok)getAnalytics(app)}).catch(()=>{});
+const auth=A.getAuth(app),db=F.getFirestore(app),authReady=new Promise(r=>{const un=A.onAuthStateChanged(auth,u=>{un();r(u)})});
+window.fbDone({auth,db,authReady,doc:F.doc,collection:F.collection,setDoc:F.setDoc,deleteDoc:F.deleteDoc,onSnapshot:F.onSnapshot,getDocs:F.getDocs,query:F.query,where:F.where,
+createUserWithEmailAndPassword:A.createUserWithEmailAndPassword,signInWithEmailAndPassword:A.signInWithEmailAndPassword,signOut:A.signOut});
+}catch(e){console.error('Firebase failed to load',e);window.fbDone(null)}})();
+</script>
+</body>
+</html>
